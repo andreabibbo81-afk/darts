@@ -1142,10 +1142,12 @@ function cmpTable(now,best,noT){
 }
 function rtwsCmp(p){return cmpTable(rtwsSplit(p),rtwsBest(p.name),false);}
 function h100Cmp(p,g){
+  var av=p.n?avg501(p.cnt,p.n):0,ab=null;
+  games.forEach(function(g2){if(gType(g2)!=="h100"||g2.target!==g.target||(game&&g2.id===game.savedId))return;g2.players.forEach(function(q){if(q.name!==p.name||q.darts<100)return;var v=avg501(q.cnt||{},q.darts);if(ab==null||v>ab)ab=v;});});
   var b=hBreak(p.cnt,g.target),now={pts:p.score,S:b.S,D:b.D,T:b.T,M:p.n-b.on},best=h100Best(p.name,g.target),bull=g.target===25;
   var cols=[["Punti","pts"],["Singoli","S"],["Doppi","D"]].concat(bull?[]:[["Tripli","T"]]).concat([["Mancati","M"]]);
   function row(lab,o,cls){return '<tr class="'+cls+'"><th>'+lab+'</th>'+cols.map(function(c){return '<td>'+(o?o[c[1]]:'—')+'</td>';}).join("")+'</tr>';}
-  return '<table class="h1c"><tr class="hd"><th></th>'+cols.map(function(c){return '<td>'+c[0]+'</td>';}).join("")+'</tr>'+
+  return '<div class="small" style="text-align:center;margin-bottom:6px">AVG 501 <b style="color:var(--txt);font-size:18px">'+fmt(av)+'</b>'+(ab!=null?' · migliore '+fmt(ab):'')+'</div><table class="h1c"><tr class="hd"><th></th>'+cols.map(function(c){return '<td>'+c[0]+'</td>';}).join("")+'</tr>'+
     row("Adesso",now,"now")+row("Migliore",best,"best")+'</table>';
 }
 function pStats(p){
@@ -1153,6 +1155,8 @@ function pStats(p){
   p.turns.forEach(function(t,i){d+=t.darts.length;if(i<3){fd+=t.darts.length;first+=t.bust?0:(t.start-(i<p.turns.length-1?p.turns[i+1].start:p.score));}});
   return {pts:pts,darts:d,avg:d?pts/d*3:0,f9:fd?first/fd*3:0};
 }
+function rawPts(cnt){var r=0;for(var z in cnt)if(z!=="MISS")r+=cnt[z]*val(zone(z));return r;} // punti reali (come nel 501) di tutte le frecce, qualunque numero colpiscano
+function avg501(cnt,n){return n?rawPts(cnt)/n*3:0;}
 function hBreak(cnt,t){ // 100 frecce: tripli, doppi, singoli del numero scelto e altri numeri colpiti
   var o={T:0,D:0,S:0,Si:0,So:0,miss:cnt.MISS||0,oth:{},darts:0};
   for(var z in cnt){var c=cnt[z];o.darts+=c;if(z==="MISS")continue;var zi=zone(z);
@@ -1535,7 +1539,7 @@ function showSummary(){
   }
   if(ty==="h100"){
     head='<div class="kl">100 frecce sul '+tName(g.target)+(many?' · vince '+esc(w.name):'')+'</div><h3>'+w.score+' punti</h3><div class="small">Massimo possibile '+(g.target===25?200:300)+'</div>';
-    body=g.players.map(function(q){var b=hBreak(q.cnt,g.target);return (many?'<div class="sect">'+esc(q.name)+' · '+q.score+' punti</div>':'')+brkHtml(b,q.n,g.target);}).join("");
+    body=g.players.map(function(q){var b=hBreak(q.cnt,g.target);return '<div class="sect">'+(many?esc(q.name)+' · ':'')+q.score+' punti · AVG 501 '+fmt(avg501(q.cnt,q.n))+'</div>'+brkHtml(b,q.n,g.target);}).join("");
   }
   if(ty==="rtc"){
     head='<div class="kl">Giro del mondo'+(many?' · vince':'')+'</div><h3>'+(many?esc(w.name):w.n+' frecce')+'</h3><div class="small">'+(many?'Giro completato in '+w.n+' frecce':'Dall\'1 al bull, a segno il '+pct(w.hits,w.n))+'</div>';
@@ -1742,11 +1746,11 @@ function heatSection(mine,getCnt){
 }
 // ---- 100 frecce: statistiche per periodo (giorno, settimana, mese, anno) sul numero scelto ----
 function h100Agg(sel,target){
-  var a={n:0,darts:0,pts:0,on:0,T:0,D:0,S:0,M:0,det:0,p1:0,p2:0,mx:{pts:null,T:null,D:null,S:null,p1:null,p2:null},
+  var a={n:0,darts:0,pts:0,raw:0,on:0,T:0,D:0,S:0,M:0,det:0,p1:0,p2:0,mx:{pts:null,T:null,D:null,S:null,p1:null,p2:null},
     run:{on:0,T:0,D:0,S:0,M:0},vol:[0,0,0,0,0,0,0,0,0,0],oth:{},miss:0};
   function mx(k,v){if(a.mx[k]==null||v>a.mx[k])a.mx[k]=v;}
   sel.forEach(function(gp){var p=gp[1],b=hBreak(p.cnt||{},target);
-    a.n++;a.darts+=p.darts;a.pts+=p.pts;a.on+=b.on;a.T+=b.T;a.D+=b.D;a.S+=b.S;a.M+=p.darts-b.on;a.miss+=b.miss;
+    a.n++;a.darts+=p.darts;a.pts+=p.pts;a.raw+=rawPts(p.cnt||{});a.on+=b.on;a.T+=b.T;a.D+=b.D;a.S+=b.S;a.M+=p.darts-b.on;a.miss+=b.miss;
     for(var ok in b.oth)a.oth[ok]=(a.oth[ok]||0)+b.oth[ok];
     mx("pts",p.pts);mx("T",b.T);mx("D",b.D);mx("S",b.S);
     if(!p.tz)return;
@@ -1774,6 +1778,7 @@ function h100PerTable(sel,target){
   var secs=[["Sessioni",[["Sessioni",function(a){return [a.n,null];}]]]];
   // punteggio medio del periodo (per sessione e per freccia), con le due metà della sessione
   secs.push(["Punteggio medio",[["Punti a sessione",avg(function(a){return a.pts;}),1],
+    ["AVG 501 (media 3 frecce)",function(a){return a.darts?[fmt(a.raw/a.darts*3),a.raw/a.darts]:null;},1],
     ["Punti a freccia",function(a){return a.darts?[fmt(a.pts/a.darts,2),a.pts/a.darts]:null;},1],
     ["Prime 50 frecce",D(function(a){return [fmt(a.p1/a.det),a.p1/a.det];}),1],
     ["Seconde 50 frecce",D(function(a){return [fmt(a.p2/a.det),a.p2/a.det];}),1],
@@ -1951,13 +1956,14 @@ function renderStats(){
     selP.forEach(function(gp){var p=gp[1];pts+=p.pts;best=Math.max(best,p.pts);dts+=p.darts;for(var z in p.cnt)cnt[z]=(cnt[z]||0)+p.cnt[z];});
     var b=hBreak(cnt,statTgt);
     $("sTitle").textContent="100 frecce"+(statTgt!=null?" sul "+tName(statTgt):"")+(selP.length?" · "+perLab:"");
-    cells=[["Sessioni",selP.length],["Punti medi",selP.length?fmt(pts/selP.length,1):"—"],["Miglior punteggio",selP.length?best:"—"],["A segno",pct(b.on,dts)]];
+    var raw=0;selP.forEach(function(gp){raw+=rawPts(gp[1].cnt||{});});
+    cells=[["Sessioni",selP.length],["AVG 501",dts?fmt(raw/dts*3):"—"],["Punti medi",selP.length?fmt(pts/selP.length,1):"—"],["Miglior punteggio",selP.length?best:"—"],["A segno",pct(b.on,dts)]];
     if(statTgt!==25)cells.push(["Tripli",pct(b.T,dts)]);
     cells.push(["Doppi",pct(b.D,dts)],["Singoli",pct(b.S,dts)],["Fuori",pct(b.miss,dts)]);
     if(sel.length)extra='<div class="sect">Confronto tra periodi</div>'+h100PerTable(sel,statTgt)+
       '<div class="sect">Dove finiscono le frecce · '+(selP.length?perLab+' · ':'')+dts+' frecce</div><div class="tw sumt">'+brkHtml(b,dts,statTgt)+'</div>'+heatSection(sel,cntH100);
     list=sel.slice(-15).reverse().map(function(gp){var g=gp[0],p=gp[1],bb=hBreak(p.cnt,g.target);
-      return '<div class="g"><span>'+dd(g)+' · sul '+tName(g.target)+'</span><span><b>'+p.pts+'</b> punti · '+pct(bb.on,p.darts)+'</span></div>';}).join("");
+      return '<div class="g"><span>'+dd(g)+' · sul '+tName(g.target)+'</span><span><b>'+p.pts+'</b> punti · AVG '+fmt(avg501(p.cnt||{},p.darts))+' · '+pct(bb.on,p.darts)+'</span></div>';}).join("");
   }
   if(statMode==="rtws"){
     var P=perPick(mine);
