@@ -1147,8 +1147,8 @@ function h100Cmp(p,g){
   var b=hBreak(p.cnt,g.target),now={pts:p.score,S:b.S,D:b.D,T:b.T,M:p.n-b.on},best=h100Best(p.name,g.target),bull=g.target===25;
   var cols=[["Punti","pts"],["Singoli","S"],["Doppi","D"]].concat(bull?[]:[["Tripli","T"]]).concat([["Mancati","M"]]);
   function row(lab,o,cls){return '<tr class="'+cls+'"><th>'+lab+'</th>'+cols.map(function(c){return '<td>'+(o?o[c[1]]:'—')+'</td>';}).join("")+'</tr>';}
-  return '<div class="small" style="text-align:center;margin-bottom:6px">AVG 501 <b style="color:var(--txt);font-size:18px">'+fmt(av)+'</b>'+(ab!=null?' · migliore '+fmt(ab):'')+'</div><table class="h1c"><tr class="hd"><th></th>'+cols.map(function(c){return '<td>'+c[0]+'</td>';}).join("")+'</tr>'+
-    row("Adesso",now,"now")+row("Migliore",best,"best")+'</table>';
+  return '<div style="width:100%"><div class="small" style="text-align:center;margin-bottom:6px">AVG 501 <b style="color:var(--txt);font-size:18px">'+fmt(av)+'</b>'+(ab!=null?' · migliore '+fmt(ab):'')+'</div><table class="h1c"><tr class="hd"><th></th>'+cols.map(function(c){return '<td>'+c[0]+'</td>';}).join("")+'</tr>'+
+    row("Adesso",now,"now")+row("Migliore",best,"best")+'</table></div>';
 }
 function pStats(p){
   var pts=game.start-p.score,d=0,first=0,fd=0;
