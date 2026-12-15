@@ -1262,7 +1262,7 @@ document.querySelectorAll("nav.tabs").forEach(function(nv){
 function show(id){
   ["vHome","vSetup","vOnline","vGame","vStats","vSet"].forEach(function(v){$(v).hidden=v!==id;});cur=id;
   document.querySelectorAll("[data-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.tab===id);});
-  if(id==="vHome")renderHome();if(id==="vSetup")renderSetup();if(id==="vStats")renderStats();if(id==="vSet")renderSet();if(id==="vOnline")renderOnline();
+  if(id==="vHome")renderHome();if(id==="vSetup")renderSetup();if(id==="vStats"){sv.per=sv.tper||"d";heatK=null;renderStats();}if(id==="vSet")renderSet();if(id==="vOnline")renderOnline();
   $(id).scrollTop=0;
   if(id==="vStats")setTimeout(fitPt,0);
 }
@@ -1301,7 +1301,8 @@ function renderTimeTable(me){
     ["Frecce per gioco",modes.map(function(k){return [MODE_NAMES[k]||k,function(a){var x=a.by[k];return x?[x[1].toLocaleString("it-IT")+"<small>"+x[2]+"×</small>",x[1]]:null;},1];})]];
   $("sTime").innerHTML=h+ptHtml(cols,secs)+'<div class="small" style="margin-top:6px">Tempo dentro le partite, da Inizia alla fine (al massimo 20 secondi a freccia). Solo le tue frecce.</div>';
 }
-$("sTime").addEventListener("click",function(e){var b=e.target.closest("[data-tper]");if(b){sv.tper=b.dataset.tper;svSave();var y=$("vStats").scrollTop;renderTimeTable(statSel);$("vStats").scrollTop=y;}});
+// la scelta in alto vale per tutta la pagina: porta con sé anche il periodo delle tabelle sotto (che resta modificabile)
+$("sTime").addEventListener("click",function(e){var b=e.target.closest("[data-tper]");if(b){sv.tper=b.dataset.tper;sv.per=sv.tper;heatK=null;svSave();var y=$("vStats").scrollTop;renderStats();$("vStats").scrollTop=y;}});
 function renderHome(){
   var me=mainPlayer(),s=statsFor(me);
   $("homeKpi").innerHTML=s.games?[["Media 501",fmt(s.avg)],["Partite",s.games],["Chiusura",s.coPct==null?"—":fmt(s.coPct,0)+"%"]].map(function(k){return '<div><div class="kl">'+k[0]+'</div><div class="kv">'+k[1]+'</div></div>';}).join(""):"";
