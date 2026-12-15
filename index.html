@@ -160,6 +160,13 @@ nav.tabs svg{display:block;margin:0 auto 4px}
 .pill{display:inline-block;line-height:1.2}
 .pill .dot{display:inline-block;vertical-align:middle;margin-right:8px}
 .chip{display:inline-block}
+.ht{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.ht .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.ht .chips button{padding:7px 12px;font-size:13px}
+.ht .tot{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1}
+.ht .tot small{font-size:14px;color:var(--mut);font-weight:600;margin-left:8px;font-family:Barlow,sans-serif}
+.ht .r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:10px;font-size:15px}
+.ht .r b{font-weight:700}.ht .r span{color:var(--mut);font-size:13px;text-align:right}
+.ht .bar{grid-column:1/3;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.ht .bar i{display:block;height:100%;background:var(--acc)}
 .chip .ord{vertical-align:middle;margin-right:6px}
 .chip .x{margin-left:6px}
 .back{display:inline-block}
@@ -383,6 +390,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
+  <div id="homeTime"></div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -848,8 +856,31 @@ document.addEventListener("click",function(e){
 });
 
 /* ================= home ================= */
+// tempo di allenamento: inizio partita (id) → salvataggio (date); al massimo 20 secondi a freccia, così una partita lasciata aperta non gonfia il totale
+var homeTimePer=load("gb_hometime","w");
+function gameSecs(g){var t=(new Date(g.date).getTime()-g.id)/1000,d=0;(g.players||[]).forEach(function(q){d+=q.darts||0;});
+  if(!isFinite(t)||t<0)t=0;if(d)t=Math.min(t,d*20);return t;}
+function durTxt(sec){var m=Math.round(sec/60);if(m<60)return m+" min";var h=Math.floor(m/60);m=m%60;return h+" h"+(m?" "+m+" min":"");}
+function renderHomeTime(me){
+  var now=new Date(),from;
+  if(homeTimePer==="d")from=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  else if(homeTimePer==="w")from=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
+  else if(homeTimePer==="m")from=new Date(now.getFullYear(),now.getMonth(),1);
+  else from=new Date(0);
+  var by={},tot=0,n=0,days={};
+  games.forEach(function(g){if(!me||!(g.players||[]).some(function(q){return q.name===me;}))return;var d=new Date(g.date);if(d<from)return;
+    var t=gameSecs(g),k=gType(g);by[k]=by[k]||[0,0];by[k][0]+=t;by[k][1]++;tot+=t;n++;days[d.toDateString()]=1;});
+  var nd=Object.keys(days).length,ks=Object.keys(by).sort(function(a,b){return by[b][0]-by[a][0];}),mx=ks.length?by[ks[0]][0]:0;
+  var P=[["d","Oggi"],["w","Settimana"],["m","Mese"],["a","Sempre"]];
+  var h='<div class="ht"><div class="kl">Tempo di allenamento</div><div class="chips">'+P.map(function(x){return '<button class="chip'+(x[0]===homeTimePer?" on":"")+'" data-htp="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';
+  if(!n)h+='<div class="small mut">Nessuna partita in questo periodo.</div>';
+  else{h+='<div class="tot">'+durTxt(tot)+'<small>'+n+(n===1?" partita":" partite")+(homeTimePer!=="d"?" · "+nd+(nd===1?" giorno":" giorni")+(nd>1?" · media "+durTxt(tot/nd)+" al giorno":""):"")+'</small></div>';
+    ks.forEach(function(k){var x=by[k];h+='<div class="r"><b>'+esc(MODE_NAMES[k]||k)+'</b><span>'+durTxt(x[0])+' · '+x[1]+'×</span><div class="bar"><i style="width:'+(mx?Math.max(2,x[0]/mx*100):0)+'%"></i></div></div>';});}
+  $("homeTime").innerHTML=h+'</div>';
+}
+$("homeTime").addEventListener("click",function(e){var b=e.target.closest("[data-htp]");if(b){homeTimePer=b.dataset.htp;store("gb_hometime",homeTimePer);renderHomeTime(players[0]);}});
 function renderHome(){
-  var me=players[0],s=statsFor(me);
+  var me=players[0],s=statsFor(me);renderHomeTime(me);
   $("homeKpi").innerHTML=s.games?[["Media 501",fmt(s.avg)],["Partite",s.games],["Chiusura",s.coPct==null?"—":fmt(s.coPct,0)+"%"]].map(function(k){return '<div><div class="kl">'+k[0]+'</div><div class="kv">'+k[1]+'</div></div>';}).join(""):"";
 }
 
