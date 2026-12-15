@@ -1983,14 +1983,6 @@ $("mClose").onclick=function(){$("ovBoard").hidden=true;};
   svg.appendChild(el("circle",{cx:0,cy:0,r:R.bull,fill:"#0EA5E9",stroke:"#071124"}));
   svg.appendChild(el("circle",{cx:0,cy:0,r:R.db,fill:"#FACC15",stroke:"#071124"}));
   svg.appendChild(el("g",{id:"marks"}));
-  svg.addEventListener("click",function(e){
-    if(game&&!game.over&&P().bot)return;
-    var b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*410-205,y=(e.clientY-b.top)/b.height*410-205;
-    var r=Math.hypot(x,y),ang=(Math.atan2(x,-y)*180/Math.PI+360)%360,n=ORDER[Math.floor(((ang+9)%360)/18)],z;
-    if(r<=R.db)z="DBULL";else if(r<=R.bull)z="BULL";else if(r<R.tIn)z="S"+n+"i";else if(r<=R.tOut)z="T"+n;else if(r<R.dIn)z="S"+n+"o";else if(r<=R.dOut)z="D"+n;else z="MISS";
-    throwDart(z);
-    if(game&&game.wait)setTimeout(function(){$("ovBoard").hidden=true;},350);
-  });
 })();
 
 /* ---- riepilogo ---- */
