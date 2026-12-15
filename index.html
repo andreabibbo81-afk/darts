@@ -536,6 +536,7 @@ html.nogap .gstat>*+*{margin-left:22px}
   <div class="small" id="ovHint" style="margin-top:8px">Tocca il punto colpito</div>
 </div>
 <div class="ov" id="ovSum" hidden><div class="sum" id="sumBox"></div></div>
+<div class="ov" id="ovCoach" hidden><div class="sum" style="max-width:640px;width:94vw"><h3 style="font-size:24px">Riepilogo per il coach</h3><p class="small mut">Premi «Condividi» e scegli Claude (o WhatsApp), oppure tieni premuto sul testo per selezionarlo.</p><textarea id="coTxt" readonly style="width:100%;height:45vh;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;user-select:text;-webkit-user-select:text"></textarea><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="coShare">Condividi</button><button class="btn" id="coCopy">Copia</button><button class="btn" id="coClose">Chiudi</button></div></div></div>
 <div class="ov" id="ovClear" hidden><div class="sum"><h3 id="cTitle">Cancello le partite?</h3><p class="small" id="cText"></p><div class="row"><button class="btn" id="cNo">Annulla</button><button class="btn pri" id="cYes" style="background:var(--red);border-color:var(--red);color:#fff">Cancella tutto</button></div></div></div>
 <div class="ov" id="ovRen" hidden><div class="sum"><h3>Cambia nome</h3><p class="small" id="renTxt"></p>
   <input id="renIn" maxlength="20" autocomplete="off" style="width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:12px;font-size:18px;user-select:text;margin:4px 0 12px">
@@ -2133,7 +2134,13 @@ $("sCopy").onclick=function(){var t,f,nm="darts-dati-"+new Date().toISOString().
   else down();};
 $("sFileBtn").onclick=function(){$("sFile").value="";$("sFile").click();};
 $("sFile").onchange=function(){var fl=this.files&&this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){importData(String(r.result));};r.onerror=function(){toast("File non leggibile");};r.readAsText(fl);};
-$("sCoach").onclick=function(){var t;try{t=coachReport();}catch(e){t="Errore nel riepilogo: "+e.message;}copyText(t,"Riepilogo copiato ✓ · incollalo in chat");};
+$("sCoach").onclick=function(){var t;try{t=coachReport();}catch(e){t="Errore nel riepilogo: "+e.message;}
+  $("coTxt").value=t;$("ovCoach").hidden=false;$("coShare").hidden=!navigator.share;};
+$("coShare").onclick=function(){try{navigator.share({title:"Statistiche darts",text:$("coTxt").value}).catch(function(){});}catch(e){toast("Condivisione non disponibile");}};
+$("coCopy").onclick=function(){var a=$("coTxt");a.focus();a.select();try{a.setSelectionRange(0,a.value.length);}catch(e){}
+  var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  if(ok)toast("Copiato ✓ · incollalo in chat");else if(navigator.clipboard)navigator.clipboard.writeText(a.value).then(function(){toast("Copiato ✓");},function(){toast("Tieni premuto sul testo e scegli Copia");});else toast("Tieni premuto sul testo e scegli Copia");};
+$("coClose").onclick=function(){$("ovCoach").hidden=true;};
 $("sImpBtn").onclick=function(){$("sImp").hidden=!$("sImp").hidden;};
 $("sImpGo").onclick=function(){importData($("sImpTxt").value);};
 function importData(txt){try{var d=JSON.parse(txt);var ids={};games.forEach(function(g){ids[g.id]=1;});var n=0;
