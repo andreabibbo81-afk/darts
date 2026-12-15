@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 15</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 16</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1696,7 +1696,7 @@ function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
     pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
-    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},
+    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},
     f1:{T20:0,S20:0,L:0,R:0,O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
     a.darts+=L.darts;a.pts+=L.pts;a.opp[L.opp][0]+=L.pts;a.opp[L.opp][1]+=L.darts;
@@ -1705,7 +1705,7 @@ function x01Agg(legs){
     a.coH+=L.coH;a.coA+=L.coA;for(var k in L.chk){a.chk[k]=a.chk[k]||[0,0];a.chk[k][0]+=L.chk[k][0];a.chk[k][1]+=L.chk[k][1];}
     if(L.det){a.det++;a.detD+=L.darts;}
     var tn=L.turns;[3,4,5].forEach(function(r){if(tn.length){a.rem[r][0]+=tn[r]?tn[r].s:(L.won?0:Math.max(0,tn[tn.length-1].s-tn[tn.length-1].sc));a.rem[r][1]++;}});
-    if(L.won){var db=L.darts;a.dist[db<=18?0:db<=21?1:db<=24?2:db<=30?3:db<=36?4:5]++;}
+    if(L.won){var db=L.darts;a.dist[db<=18?0:db<=21?1:db<=24?2:db<=30?3:db<=36?4:5]++;var dk=Math.max(9,Math.min(60,db));a.dx[dk]=(a.dx[dk]||0)+1;a.dxN++;}
     var si=Math.min(L.seq,5)-1;a.seq[si]=a.seq[si]||[0,0];a.seq[si][0]+=L.pts;a.seq[si][1]+=L.darts;
     if(L.det&&L.won&&tn.length){var lt=tn[tn.length-1],ld=lt.d[lt.d.length-1];if(lt.d.length<=3)a.coD[lt.d.length-1]++;
       if(ld){var lz=zone(ld.z);if(lz.bull)a.fz.B++;else if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
@@ -1920,8 +1920,10 @@ function perTable(mine,out){
   function R(x){return x[1]?[fmt(x[0]/x[1],0),x[0]/x[1]]:null;}
   function Pc(c,n){return n?[fmt(c/n*100,0)+"%<small>"+c+"/"+n+"</small>",c/n]:null;}
   secs.push(["Ritmo · punteggio rimanente",[["Dopo 9 frecce",function(a){return R(a.rem[3]);},-1],["Dopo 12 frecce",function(a){return R(a.rem[4]);},-1],["Dopo 15 frecce",function(a){return R(a.rem[5]);},-1]]]);
-  var DL=["fino a 18","19–21","22–24","25–30","31–36","37 e oltre"];
-  secs.push(["Leg chiusi per frecce",DL.map(function(lb,i){return [lb,function(a){var n=a.dist.reduce(function(x,y){return x+y;},0);return n?[a.dist[i]+"<small>"+fmt(a.dist[i]/n*100,0)+"%</small>",null]:null;}];})]);
+  // una riga per ogni numero di frecce (da 9 a 60), dal più basso al più alto che compare nei periodi mostrati
+  var dLo=61,dHi=0;cols.forEach(function(c){for(var k in c.a.dx){k=+k;if(k<dLo)dLo=k;if(k>dHi)dHi=k;}});
+  var dRows=[];for(var dn=dLo;dn<=dHi;dn++)(function(dn){dRows.push([dn+(dn===60?" e oltre":" frecce"),function(a){if(!a.dxN)return null;var c=a.dx[dn]||0;return c?[c+"<small>"+fmt(c/a.dxN*100,0)+"%</small>",null]:["<span style=\"opacity:.35\">0</span>",null];}]);})(dn);
+  if(dRows.length)secs.push(["Leg chiusi per frecce",dRows]);
   secs.push(["Fase di chiusura",[
     ["Frecce per chiudere da 100 o meno",D(function(a){var x=a.fin[100];return x[1]?[fmt(x[0]/x[1]),x[0]/x[1]]:null;}),-1],
     ["Frecce per chiudere da 60 o meno",D(function(a){var x=a.fin[60];return x[1]?[fmt(x[0]/x[1]),x[0]/x[1]]:null;}),-1],
