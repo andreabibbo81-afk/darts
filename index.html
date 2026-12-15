@@ -728,6 +728,46 @@ nav.tabs button.on svg{background:var(--azs)}
 @media (min-width:700px) and (min-height:600px){.gact .btn{font-size:22px;letter-spacing:.8px}}
 .pt tbody tr:not(.sh) td,.pt tbody tr:not(.sh) td:first-child{background:var(--card)!important}
 .pt tbody tr:not(.sh):nth-child(even) td,.pt tbody tr:not(.sh):nth-child(even) td:first-child{background:var(--alt)!important}
+
+/* ---- inserimento manuale: tastierino (il bersaglio resta solo per vedere i tiri del bot) ---- */
+#ovBoard:not(.botview) #board{display:none}
+#ovBoard.botview .kp{display:none}
+#ovBoard:not(.botview){justify-content:flex-end;padding:calc(10px + var(--st)) 10px calc(10px + var(--sb))}
+.kp{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
+html.nogap .kp>*+*{margin-top:8px}
+.kp button{font-family:var(--fd);font-variant-numeric:tabular-nums;color:var(--txt);background:var(--card);border:1px solid var(--bd);border-radius:var(--r1);font-weight:700;min-width:0}
+.kp button:active{background:var(--card2)}
+.kpst{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r2);padding:10px 14px}
+.kpst small{display:block;font-size:12px;font-weight:600;color:var(--az)}
+.kpst b{display:block;font-size:40px;font-weight:800;line-height:1;color:var(--acc);letter-spacing:-.03em}
+.kpd{display:flex;gap:6px}
+.kpd span{width:54px;height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:rgba(56,189,248,.4)}
+.kpd span.f{color:var(--txt);background:var(--card2);border-bottom:3px solid var(--acc)}
+.kpd span.nx{border:1.5px solid var(--az);color:var(--az);background:var(--azs)}
+.kpmod{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpmod button{height:62px;font-size:22px}
+.kpmod button.on{background:var(--az);border-color:var(--az);color:var(--ink)}
+.kpmod button[data-km=T].on{background:var(--acc);border-color:var(--acc)}
+.kpn{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kpn button{height:60px;font-size:26px}
+.kpb{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px}
+.kpb button{height:58px;font-size:19px}
+.kpb #mUndo{font-size:16px;color:var(--az)}
+.kp .kpc{height:56px;font-size:18px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:var(--r2);background:var(--acc);border-color:var(--acc);color:var(--ink)}
+@media (max-height:700px){.kpmod button{height:50px;font-size:19px}.kpn button{height:50px;font-size:22px}.kpb button{height:50px}.kp .kpc{height:48px}.kpst b{font-size:32px}}
+@media (orientation:landscape) and (max-height:520px){
+  #ovBoard:not(.botview){justify-content:center}
+  .kp{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);grid-template-rows:auto auto 1fr auto;gap:6px 10px}
+  .kpst{grid-column:1;grid-row:1/3;flex-direction:column;align-items:flex-start}
+  .kpmod{grid-column:2;grid-row:1}
+  .kpn{grid-column:2;grid-row:2/4;gap:6px}
+  .kpb{grid-column:1;grid-row:3;grid-template-columns:1fr 1fr;gap:6px}
+  .kp .kpc{grid-column:2;grid-row:4;height:42px}
+  .kpmod button{height:40px;font-size:17px}.kpn button{height:42px;font-size:19px}.kpb button{height:42px;font-size:16px}
+  .kpst b{font-size:30px}.kpd span{width:44px;height:36px}
+  .kp>.kpb{align-self:end}
+}
+@media (min-width:700px) and (min-height:600px){.kp{max-width:640px}.kpn button{height:76px;font-size:32px}.kpmod button{height:72px;font-size:26px}.kpb button{height:70px;font-size:24px}.kpst b{font-size:56px}}
 </style>
 </head>
 <body>
@@ -759,7 +799,7 @@ nav.tabs button.on svg{background:var(--azs)}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 28</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 29</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -839,7 +879,7 @@ nav.tabs button.on svg{background:var(--azs)}
     </div>
     <div class="gact">
       <button class="btn" id="gUndo">Annulla</button>
-      <button class="btn" id="gManual">Bersaglio</button>
+      <button class="btn" id="gManual">Manuale</button>
       <button class="btn pri go" id="gNext">Cambio</button>
     </div>
   </div>
@@ -911,8 +951,13 @@ nav.tabs button.on svg{background:var(--azs)}
 <div class="ov" id="ovBoard" hidden>
   <div id="ovCap"></div>
   <svg id="board" viewBox="-205 -205 410 410" aria-label="Bersaglio"></svg>
-  <div class="row"><button class="btn" id="mMiss">Fuori (0)</button><button class="btn" id="mUndo">Annulla</button><button class="btn pri" id="mClose">Chiudi</button></div>
-  <div class="small" id="ovHint" style="margin-top:8px">Tocca il punto colpito</div>
+  <div class="kp" id="kp">
+    <div class="kpst" id="kpSt"></div>
+    <div class="kpmod"><button data-km="D">Double</button><button data-km="T">Triple</button></div>
+    <div class="kpn"><button data-kn="1">1</button><button data-kn="2">2</button><button data-kn="3">3</button><button data-kn="4">4</button><button data-kn="5">5</button><button data-kn="6">6</button><button data-kn="7">7</button><button data-kn="8">8</button><button data-kn="9">9</button><button data-kn="10">10</button><button data-kn="11">11</button><button data-kn="12">12</button><button data-kn="13">13</button><button data-kn="14">14</button><button data-kn="15">15</button><button data-kn="16">16</button><button data-kn="17">17</button><button data-kn="18">18</button><button data-kn="19">19</button><button data-kn="20">20</button></div>
+    <div class="kpb"><button id="mUndo">↶ Annulla</button><button data-kz="BULL">25</button><button data-kz="DBULL">50</button><button data-kz="MISS">Fuori</button></div>
+    <button class="btn pri kpc" id="mClose">Chiudi</button>
+  </div>
 </div>
 <div class="ov" id="ovSum" hidden><div class="sum" id="sumBox"></div></div>
 <div class="ov" id="ovCoach" hidden><div class="sum" style="max-width:640px;width:94vw"><h3 style="font-size:24px">Riepilogo per il coach</h3><p class="small mut">Premi «Condividi» e scegli Claude (o WhatsApp), oppure tieni premuto sul testo per selezionarlo.</p><textarea id="coTxt" readonly style="width:100%;height:45vh;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;user-select:text;-webkit-user-select:text"></textarea><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="coShare">Condividi</button><button class="btn" id="coCopy">Copia</button><button class="btn" id="coClose">Chiudi</button></div></div></div>
@@ -1665,6 +1710,7 @@ function renderGame(anim){
   botCheck();
   if(online)onlinePush();
   renderVid();
+  kpUpdate();
 }
 $("gUndo").onclick=undo;$("mUndo").onclick=undo;
 $("gNext").onclick=function(){if(game&&game.over)showSummary();else if(notReady())startGo();else nextPlayer();};
@@ -1898,9 +1944,31 @@ $("vCam").onclick=async function(){
 };
 
 /* ---- inserimento manuale ---- */
-$("gManual").onclick=function(){$("ovBoard").hidden=false;};
+/* tastierino come My Dart Training: Double/Triple valgono per la freccia successiva, poi si azzerano */
+var kpMod="";
+function kpUpdate(){
+  if($("ovBoard").hidden||!game)return;
+  document.querySelectorAll("[data-km]").forEach(function(b){b.classList.toggle("on",b.dataset.km===kpMod);});
+  var p=P(),t=T(),sl="";
+  for(var i=0;i<3;i++){var d=t.darts[i];sl+='<span class="'+(d?"f":i===t.darts.length?"nx":"")+'">'+(d?(d.z==="MISS"?"—":zone(d.z).lab):(i+1))+'</span>';}
+  var main=game.type==="x01"?(t.bust?"Sballato":p.score):game.type==="chk"?p.rem:$("gBig").textContent;
+  $("kpSt").innerHTML='<div><small>'+esc(p.name)+'</small><b>'+main+'</b></div><div class="kpd">'+sl+'</div>';
+}
+function kpThrow(z){
+  if(game&&!game.over&&P().bot)return;
+  throwDart(z);kpMod="";kpUpdate();
+  if(game&&game.wait)setTimeout(function(){$("ovBoard").hidden=true;},350);
+}
+$("kp").addEventListener("click",function(e){
+  var m=e.target.closest("[data-km]");if(m){kpMod=kpMod===m.dataset.km?"":m.dataset.km;kpUpdate();return;}
+  var n=e.target.closest("[data-kn]");if(n){var v=n.dataset.kn;kpThrow(kpMod==="D"?"D"+v:kpMod==="T"?"T"+v:"S"+v);return;}
+  var z=e.target.closest("[data-kz]");if(z){var k=z.dataset.kz;
+    if(k==="BULL"&&kpMod==="D")k="DBULL";
+    if(kpMod==="T"&&k!=="MISS"){toast("Il bull non ha il triplo");kpMod="";kpUpdate();return;}
+    kpThrow(k);}
+});
+$("gManual").onclick=function(){kpMod="";$("ovBoard").hidden=false;kpUpdate();};
 $("mClose").onclick=function(){$("ovBoard").hidden=true;};
-$("mMiss").onclick=function(){throwDart("MISS");};
 (function drawBoard(){
   var NS="http://www.w3.org/2000/svg",svg=$("board"),R={db:7,bull:16,tIn:99,tOut:107,dIn:162,dOut:170};
   function pt(r,a){a=(a-90)*Math.PI/180;return [(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)];}
