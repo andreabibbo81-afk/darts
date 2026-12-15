@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 19</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 20</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1702,7 +1702,7 @@ function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
     pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
-    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},mo:{D:[0,0],T:[0,0]},
+    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},mo:{D:[0,0],T:[0,0]},fzz:{},coV:{},
     f1:{20:{T:0,S:0,L:0,R:0,n:0},19:{T:0,S:0,L:0,R:0,n:0},O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
     a.darts+=L.darts;a.pts+=L.pts;a.opp[L.opp][0]+=L.pts;a.opp[L.opp][1]+=L.darts;
@@ -1714,7 +1714,7 @@ function x01Agg(legs){
     if(L.won){var db=L.darts;a.dist[db<=18?0:db<=21?1:db<=24?2:db<=30?3:db<=36?4:5]++;var dk=Math.max(9,Math.min(60,db));a.dx[dk]=(a.dx[dk]||0)+1;a.dxN++;}
     var si=Math.min(L.seq,5)-1;a.seq[si]=a.seq[si]||[0,0];a.seq[si][0]+=L.pts;a.seq[si][1]+=L.darts;
     if(L.det&&L.won&&tn.length){var lt=tn[tn.length-1],ld=lt.d[lt.d.length-1];if(lt.d.length<=3)a.coD[lt.d.length-1]++;
-      if(ld){var lz=zone(ld.z);if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
+      if(ld){var lb2=tgLab(ld.z);if(lb2==="25")lb2="Bull 25";if(lb2)a.fzz[lb2]=(a.fzz[lb2]||0)+1;a.coV[lt.s]=(a.coV[lt.s]||0)+1;var lz=zone(ld.z);if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
       [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
     // tentativi di chiusura (double/master out): ogni freccia tirata quando il rimanente si chiude con un doppio (pari fino a 40 o 50) o, nel master, con un triplo (multiplo di 3 fino a 60)
     if(L.det&&L.out!=="single")tn.forEach(function(t){(t.d||[]).forEach(function(d){var b=d.b,dOk=b===50||(b<=40&&b%2===0&&b>1),tOk=L.out==="master"&&b%3===0&&b<=60;
@@ -1965,6 +1965,9 @@ function perTable(mine,out){
       used.map(function(k){return [k==="BULL"?"Bull":k,function(a){var x=a.chk[k];return x?[fmt(x[0]/x[1]*100,0)+"%<small>"+x[0]+"/"+x[1]+"</small>",x[0]/x[1]]:null;},1];}))]);
   }
   var t10=[],g10=[];for(var r=0;r<10;r++)(function(r){t10.push([String(r+1),function(a){return topList(a.sc,r,true);}]);g10.push([String(r+1),D(function(a){return topList(a.tg,r,false);})]);})(r);
+  var cz=[],cv=[];for(var r2=0;r2<10;r2++)(function(r){cz.push([String(r+1),D(function(a){return topList(a.fzz,r,false);})]);cv.push([String(r+1),D(function(a){return topList(a.coV,r,true);})]);})(r2);
+  secs.push(["Top 10 bersagli di chiusura<small style=\"text-transform:none;letter-spacing:0\"> · freccia che chiude</small>",cz]);
+  secs.push(["Top 10 numeri chiusi<small style=\"text-transform:none;letter-spacing:0\"> · punteggio a inizio volée</small>",cv]);
   secs.push(["Top 10 punteggi",t10]);
   secs.push(["Top 10 bersagli",g10]);
   var h=ptHtml(cols,secs);
