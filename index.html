@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 24</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 25</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2035,9 +2035,9 @@ function cellsHtml(c){return c.map(function(x){return '<div><div class="kl">'+x[
 function dd(g){return new Date(g.date).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});}
 function renderStats(){
   var names=players.slice();games.forEach(function(g){g.players.forEach(function(p){if(names.indexOf(p.name)<0&&!botLevel(p.name))names.push(p.name);});});
-  if(!statSel||names.indexOf(statSel)<0)statSel=names[0];
+  statSel=mainPlayer(); // solo le tue statistiche: niente scelta degli altri giocatori
   $("sModes").innerHTML=["x01","h100","rtc","rtws","b27","vline","one","chk"].map(function(m){return '<button class="chip'+(m===statMode?" on":"")+'" data-sm="'+m+'">'+MODE_NAMES[m]+'</button>';}).join("");
-  $("sChips").innerHTML=names.map(function(n){return '<button class="chip'+(n===statSel?" on":"")+'" data-sp="'+esc(n)+'">'+esc(n)+'</button>';}).join("");
+  $("sChips").innerHTML="";$("sChips").hidden=true;
   try{renderTimeTable(statSel);}catch(e){$("sTime").innerHTML='<div class="small">Tempo di allenamento non disponibile: '+esc(e.message)+'</div>';}
   var mine=mineOf(statSel,statMode),extra="",list="",cells=[];
   $("sTgtWrap").hidden=statMode!=="h100"&&statMode!=="one";
