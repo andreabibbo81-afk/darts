@@ -391,6 +391,7 @@ html.nogap .gstat>*+*{margin-left:22px}
   </div>
   <div class="kpis" id="homeKpi"></div>
   <div id="homeTime"></div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 14</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -879,9 +880,12 @@ function renderHomeTime(me){
     ks.forEach(function(k){var x=by[k];h+='<div class="r"><b>'+esc(MODE_NAMES[k]||k)+'</b><span>'+durTxt(x[0])+' · '+x[2].toLocaleString("it-IT")+' frecce · '+x[1]+'×</span><div class="bar"><i style="width:'+(mx?Math.max(2,x[0]/mx*100):0)+'%"></i></div></div>';});}
   $("homeTime").innerHTML=h+'</div>';
 }
-$("homeTime").addEventListener("click",function(e){var b=e.target.closest("[data-htp]");if(b){homeTimePer=b.dataset.htp;store("gb_hometime",homeTimePer);renderHomeTime(players[0]);}});
+// il giocatore "di casa": quello con più partite salvate (non per forza il primo della lista)
+function mainPlayer(){var c={};games.forEach(function(g){(g.players||[]).forEach(function(q){if(!botLevel(q.name))c[q.name]=(c[q.name]||0)+1;});});
+  var best=players[0],bn=-1;for(var k in c)if(c[k]>bn){bn=c[k];best=k;}return best;}
+$("homeTime").addEventListener("click",function(e){var b=e.target.closest("[data-htp]");if(b){homeTimePer=b.dataset.htp;store("gb_hometime",homeTimePer);renderHomeTime(mainPlayer());}});
 function renderHome(){
-  var me=players[0],s=statsFor(me);renderHomeTime(me);
+  var me=mainPlayer(),s=statsFor(me);try{renderHomeTime(me);}catch(e){$("homeTime").innerHTML='<div class="small">Tempo di allenamento non disponibile: '+esc(e.message)+'</div>';}
   $("homeKpi").innerHTML=s.games?[["Media 501",fmt(s.avg)],["Partite",s.games],["Chiusura",s.coPct==null?"—":fmt(s.coPct,0)+"%"]].map(function(k){return '<div><div class="kl">'+k[0]+'</div><div class="kv">'+k[1]+'</div></div>';}).join(""):"";
 }
 
