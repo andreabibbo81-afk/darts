@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 20</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 21</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1811,17 +1811,30 @@ function heatSection(mine,getCnt){
     '<div class="hlist">'+rows.join("")+'</div>';
 }
 // ---- 100 frecce: statistiche per periodo (giorno, settimana, mese, anno) sul numero scelto ----
+// 100 frecce: i due numeri vicini a sinistra e a destra (sul bersaglio come lo guardi); per 6 e 11 diventano sopra/sotto
+function h100Sides(t){var i=ORDER.indexOf(t);if(i<0)return null;
+  function at(k){return ORDER[(k+20)%20];}function ang(n){return (90-ORDER.indexOf(n)*18)*Math.PI/180;}
+  var cw=[at(i+1),at(i+2)],cc=[at(i-1),at(i-2)];
+  function mx(l){return (Math.cos(ang(l[0]))+Math.cos(ang(l[1])))/2;}function my(l){return (Math.sin(ang(l[0]))+Math.sin(ang(l[1])))/2;}
+  var dx=mx(cw)-mx(cc);
+  if(Math.abs(dx)>=0.25){var L=dx<0?cw:cc,R=dx<0?cc:cw;return {a:{lab:"Sinistra",n:L},b:{lab:"Destra",n:R}};}
+  var U=my(cw)>my(cc)?cw:cc,D=U===cw?cc:cw;return {a:{lab:"Sopra",n:U},b:{lab:"Sotto",n:D}};}
 function h100Agg(sel,target){
   var a={n:0,darts:0,pts:0,raw:0,on:0,T:0,D:0,S:0,M:0,det:0,p1:0,p2:0,mx:{pts:null,T:null,D:null,S:null,p1:null,p2:null},
-    run:{on:0,T:0,D:0,S:0,M:0},vol:[0,0,0,0,0,0,0,0,0,0],oth:{},miss:0};
+    run:{on:0,T:0,D:0,S:0,M:0},vol:[0,0,0,0,0,0,0,0,0,0],oth:{},miss:0,
+    vb:[],nV:0,hv:[0,0,0,0],nV3:0,Si:0,So:0,sideA:0,sideB:0};
+  var sd=h100Sides(target),unit=target===25?25:target,nb=Math.min(9,Math.floor(180/unit));a.unit=unit;a.nb=nb;a.sides=sd;
   function mx(k,v){if(a.mx[k]==null||v>a.mx[k])a.mx[k]=v;}
   sel.forEach(function(gp){var p=gp[1],b=hBreak(p.cnt||{},target);
+    a.Si+=b.Si;a.So+=b.So;if(sd)for(var cz in p.cnt||{}){if(cz==="MISS")continue;var czi=zone(cz);if(czi.bull)continue;if(sd.a.n.indexOf(czi.seg)>=0)a.sideA+=p.cnt[cz];else if(sd.b.n.indexOf(czi.seg)>=0)a.sideB+=p.cnt[cz];}
     a.n++;a.darts+=p.darts;a.pts+=p.pts;a.raw+=rawPts(p.cnt||{});a.on+=b.on;a.T+=b.T;a.D+=b.D;a.S+=b.S;a.M+=p.darts-b.on;a.miss+=b.miss;
     for(var ok in b.oth)a.oth[ok]=(a.oth[ok]||0)+b.oth[ok];
     mx("pts",p.pts);mx("T",b.T);mx("D",b.D);mx("S",b.S);
     if(!p.tz)return;
     a.det++;var k=0,h1=0,h2=0,cur={on:0,T:0,D:0,S:0,M:0};
-    p.tz.forEach(function(t){var vp=0;
+    p.tz.forEach(function(t){var vp=0,vr=0,nh=0;
+      t.forEach(function(z){if(z==="MISS")return;var zi=zone(z);vr+=val(zi);if(zi.seg===target)nh++;});
+      var bi=Math.min(nb,Math.floor(vr/unit));a.vb[bi]=(a.vb[bi]||0)+1;a.nV++;if(t.length===3){a.hv[nh]++;a.nV3++;}
       t.forEach(function(z){var zi=zone(z),hit=z!=="MISS"&&zi.seg===target,v=hit?(zi.bull?(zi.dbl?2:1):zi.mult):0;vp+=v;
         if(k<50)h1+=v;else h2+=v;k++;
         var f={on:hit,T:hit&&!!zi.trp,D:hit&&!!zi.dbl,S:hit&&!zi.trp&&!zi.dbl,M:!hit};
@@ -1851,6 +1864,15 @@ function h100PerTable(sel,target){
     ["Punti totali",function(a){return [a.pts,null];}]]]);
   secs.push(["% di precisione",[["A segno",P(function(a){return a.on;}),1]].concat(bull?[]:[["Tripli",P(function(a){return a.T;}),1]]).concat([
     ["Doppi",P(function(a){return a.D;}),1],["Singoli",P(function(a){return a.S;}),1],["Mancati",P(function(a){return a.M;}),-1]])]);
+  function Pn(c,n){return n?[fmt(c/n*100,0)+"%<small>"+c+"</small>",c/n]:null;}
+  if(!bull){var sd0=cols[0].a.sides;
+    secs.push(["Dove scappano le frecce",(sd0?[[sd0.a.lab+" ("+sd0.a.n.join(", ")+")",function(a){return Pn(a.sideA,a.darts);},-1],[sd0.b.lab+" ("+sd0.b.n.join(", ")+")",function(a){return Pn(a.sideB,a.darts);},-1]]:[]).concat([
+      ["Singolo alto (esterno)",function(a){return Pn(a.So,a.darts);}],["Singolo basso (interno)",function(a){return Pn(a.Si,a.darts);}],
+      ["Alto : basso",function(a){return a.Si?[fmt(a.So/a.Si,1)+" : 1",null]:null;}]])]);}
+  secs.push(["Volée per frecce a segno",[3,2,1,0].map(function(h){return [h+(h===1?" a segno":" a segno"),D(function(a){return a.nV3?Pn(a.hv[h],a.nV3):null;}),h>=2?1:h===0?-1:0];})]);
+  var u0=cols[0].a.unit,nb0=cols[0].a.nb,vRows=[];
+  for(var vi=nb0;vi>=0;vi--)(function(vi){vRows.push([String(vi*u0)+(vi===nb0&&(vi+1)*u0<=180?" e oltre":""),D(function(a){if(!a.nV)return null;var c=a.vb[vi]||0;return c?[c+"<small>"+fmt(c/a.nV*100,0)+"%</small>",null]:['<span style="opacity:.35">0</span>',null];})]);})(vi);
+  secs.push(["Volée per punteggio<small style=\"text-transform:none;letter-spacing:0\"> · valore 501, a gruppi di "+u0+"</small>",vRows]);
   secs.push(["Frecce",[["Tirate",function(a){return [a.darts,null];}],["A segno",N(function(a){return a.on;}),1]].concat(bull?[]:[["Tripli",N(function(a){return a.T;}),1]]).concat([
     ["Doppi",N(function(a){return a.D;}),1],["Singoli",N(function(a){return a.S;}),1],["Mancati",N(function(a){return a.M;}),-1]])]);
   function M(k){return function(a){return a.mx[k]!=null?[a.mx[k],a.mx[k]]:null;};}
