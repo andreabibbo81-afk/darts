@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 17</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 18</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1676,7 +1676,7 @@ function legSeq(g,name){
 }
 // una partita di un giocatore → leg con volée normalizzate (anche per le partite salvate prima del dettaglio freccia per freccia)
 function legOf(g,p){
-  var L={won:!!p.won,co:p.won?(p.co||0):0,opp:oppKind(g,p),turns:[],det:!!p.tt,coA:0,coH:0,chk:{},seq:legSeq(g,p.name)},dbl=g.outRule==="double";
+  var L={won:!!p.won,co:p.won?(p.co||0):0,opp:oppKind(g,p),turns:[],det:!!p.tt,coA:0,coH:0,chk:{},seq:legSeq(g,p.name),out:g.outRule||"single"},dbl=g.outRule==="double";
   if(p.tt){
     p.tt.forEach(function(t){var b=t.s,ds=[],sum=0;
       t.z.forEach(function(z,k){var v=t.v[k]||0;ds.push({z:z,v:v,b:b});sum+=v;
@@ -1702,7 +1702,7 @@ function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
     pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
-    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},
+    rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},mo:{D:[0,0],T:[0,0]},
     f1:{20:{T:0,S:0,L:0,R:0,n:0},19:{T:0,S:0,L:0,R:0,n:0},O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
     a.darts+=L.darts;a.pts+=L.pts;a.opp[L.opp][0]+=L.pts;a.opp[L.opp][1]+=L.darts;
@@ -1716,6 +1716,10 @@ function x01Agg(legs){
     if(L.det&&L.won&&tn.length){var lt=tn[tn.length-1],ld=lt.d[lt.d.length-1];if(lt.d.length<=3)a.coD[lt.d.length-1]++;
       if(ld){var lz=zone(ld.z);if(lz.bull)a.fz.B++;else if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
       [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
+    // tentativi di chiusura (double/master out): ogni freccia tirata quando il rimanente si chiude con un doppio (pari fino a 40 o 50) o, nel master, con un triplo (multiplo di 3 fino a 60)
+    if(L.det&&L.out!=="single")tn.forEach(function(t){(t.d||[]).forEach(function(d){var b=d.b,dOk=b===50||(b<=40&&b%2===0&&b>1),tOk=L.out==="master"&&b%3===0&&b<=60;
+      if(!dOk&&!tOk)return;var zz=zone(d.z),ty=dOk&&tOk?(!zz.bull&&zz.seg===b/3?"T":"D"):dOk?"D":"T";
+      a.mo[ty][1]++;if(!t.bx&&b-d.v===0)a.mo[ty][0]++;});});
     tn.forEach(function(t){if(t.s<=170&&t.d){a.bustN++;if(t.bx)a.bustT++;}
       if(t.d&&t.d.length&&t.s>170){var z0=zone(t.d[0].z),aim=firstAim(z0);a.f1.n++; // fase punti: da 171 in su (non si può chiudere)
         if(!aim)a.f1.O++;else{var F1=a.f1[aim.t];F1.n++;F1[aim.k]++;}
@@ -1936,10 +1940,9 @@ function perTable(mine,out){
     ["Chiuso con la 1ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[0],n);})],
     ["Chiuso con la 2ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[1],n);})],
     ["Chiuso con la 3ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[2],n);})],
-    ["Chiuso su singolo",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.S,n);})],
-    ["Chiuso su doppio",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.D,n);})],
-    ["Chiuso su triplo",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.T,n);})],
-    ["Chiuso sul bull",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.B,n);})],
+    ["Doppi riusciti",D(function(a){return a.mo.D[1]?Pc(a.mo.D[0],a.mo.D[1]):null;}),1],
+    ["Tripli riusciti (master)",D(function(a){return a.mo.T[1]?Pc(a.mo.T[0],a.mo.T[1]):null;}),1],
+    ["Totale doppi + tripli",D(function(a){var h=a.mo.D[0]+a.mo.T[0],n=a.mo.D[1]+a.mo.T[1];return n?Pc(h,n):null;}),1],
     ["Volée sballate",D(function(a){return a.bustN?[fmt(a.bustT/a.bustN*100,0)+"%<small>"+a.bustT+"/"+a.bustN+"</small>",a.bustT/a.bustN]:null;}),-1]]]);
   function F1r(t,k,lab,dir){return [lab,D(function(a){var g=a.f1[t];return Pc(g[k],g.n);}),dir];}
   secs.push(["1ª freccia della volée · da 171 in su",[
@@ -2183,7 +2186,7 @@ function coachReport(){
       if(a.best)s+=", miglior leg "+a.best+" frecce";if(a.coA)s+=", % doppi "+pct(a.coH,a.coA)+" ("+a.coH+"/"+a.coA+")";
       if(a.rem[5][1])s+=", rimanente dopo 9/12/15 frecce "+F(a.rem[3][0]/a.rem[3][1],0)+"/"+F(a.rem[4][0]/a.rem[4][1],0)+"/"+F(a.rem[5][0]/a.rem[5][1],0);
       if(a.fin[60][1])s+=", frecce per chiudere da ≤100 "+F(a.fin[100][1]?a.fin[100][0]/a.fin[100][1]:0)+" e da ≤60 "+F(a.fin[60][0]/a.fin[60][1]);
-      var fz=a.fz,fn=fz.S+fz.D+fz.T+fz.B;if(fn)s+=", chiuso su singolo/doppio/triplo/bull "+pct(fz.S,fn)+"/"+pct(fz.D,fn)+"/"+pct(fz.T,fn)+"/"+pct(fz.B,fn);
+      if(a.mo.D[1])s+=", doppi riusciti "+pct(a.mo.D[0],a.mo.D[1])+" ("+a.mo.D[0]+"/"+a.mo.D[1]+")";if(a.mo.T[1])s+=", tripli riusciti "+pct(a.mo.T[0],a.mo.T[1])+" ("+a.mo.T[0]+"/"+a.mo.T[1]+")";
       var cn=a.coD[0]+a.coD[1]+a.coD[2];if(cn)s+=", chiuso con 1ª/2ª/3ª freccia "+pct(a.coD[0],cn)+"/"+pct(a.coD[1],cn)+"/"+pct(a.coD[2],cn);
       if(a.bustN)s+=", volée sballate "+pct(a.bustT,a.bustN);
       function f1t(t){var g=a.f1[t];return g.n?" sul "+t+" ("+g.n+") T"+t+" "+pct(g.T,g.n)+" S"+t+" "+pct(g.S,g.n)+" sinistra "+pct(g.L,g.n)+" destra "+pct(g.R,g.n):"";}
