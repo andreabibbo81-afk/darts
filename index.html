@@ -483,7 +483,8 @@ html.nogap .gstat>*+*{margin-left:22px}
   <div class="sect">Ultime partite</div>
   <div class="games" id="sGames"></div>
   <div class="sect">Copia di sicurezza</div>
-  <div class="row"><button class="btn" id="sCopy">Copia i dati</button><button class="btn" id="sImpBtn">Incolla dati</button></div>
+  <div class="row"><button class="btn pri" id="sCoach">Copia per il coach</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="sCopy">Copia i dati</button><button class="btn" id="sImpBtn">Incolla dati</button></div>
   <button class="btn" id="sClear" style="margin-top:10px;color:var(--red);border-color:var(--red)">Cancella tutte le partite</button>
   <div id="sImp" hidden style="margin-top:8px"><textarea id="sImpTxt" style="width:100%;min-height:90px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;user-select:text"></textarea><button class="btn" id="sImpGo" style="margin-top:6px">Importa</button></div>
   <div class="grow"></div>
@@ -2060,8 +2061,69 @@ $("sPerTop").addEventListener("click",function(e){var c=e.target.closest("[data-
 $("sExtra").addEventListener("click",function(e){var c=e.target.closest("[data-per]");if(c){sv.per=c.dataset.per;heatK=null;svSave();renderStats();return;}
   var ck=e.target.closest("[data-cko]");if(ck){sv.cko=ck.dataset.cko;svSave();var y0=$("vStats").scrollTop;renderStats();$("vStats").scrollTop=y0;return;}
   var h=e.target.closest("[data-hk]");if(h){heatK=h.dataset.hk;var y=$("vStats").scrollTop;renderStats();$("vStats").scrollTop=y;}});
-$("sCopy").onclick=function(){var t=JSON.stringify({players:players,games:games});
-  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Dati copiati ✓");},function(){toast("Copia non riuscita");});};
+/* ---- Copia per il coach: riepilogo breve in testo (inizio / ultimi giorni / totale) ---- */
+function copyText(t,okMsg){
+  function fallback(){try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);var ok=document.execCommand("copy");document.body.removeChild(a);toast(ok?okMsg:"Copia non riuscita");}catch(e){toast("Copia non riuscita");}}
+  try{if(navigator.clipboard&&window.isSecureContext){var done=false;
+    var tm=setTimeout(function(){if(!done){done=true;fallback();}},1500);
+    navigator.clipboard.writeText(t).then(function(){if(!done){done=true;clearTimeout(tm);toast(okMsg);}},function(){if(!done){done=true;clearTimeout(tm);fallback();}});
+    return;}}catch(e){}
+  fallback();
+}
+function coachReport(){
+  var me=statSel||players[0];if(!me)return "Nessuna partita salvata.";
+  var all=[];games.forEach(function(g){(g.players||[]).forEach(function(p){if(p.name===me)all.push([g,p]);});});
+  if(!all.length)return "Nessuna partita salvata per "+me+".";
+  var DAY=864e5;function t0(g){return new Date(g.date).getTime();}
+  var ts=all.map(function(gp){return t0(gp[0]);}),first=Math.min.apply(null,ts),last=Math.max.apply(null,ts);
+  function dd(x){var d=new Date(x);return d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);}
+  var P=[["Inizio ("+dd(first)+"–"+dd(first+6*DAY)+")",function(t){return t<first+7*DAY;}],
+         ["Ultimi 7 gg ("+dd(last-6*DAY)+"–"+dd(last)+")",function(t){return t>last-7*DAY;}],
+         ["Totale",function(){return true;}]];
+  function sel(type,f){return all.filter(function(gp){return gType(gp[0])===type&&f(gp[0]);});}
+  function F(n,d){return fmt(n,d);}
+  var out=["DARTS · riepilogo per il coach · "+me,"Dal "+dd(first)+" al "+dd(last)+" · "+all.length+" partite",""];
+  function block(title,type,fn,filt){var rows=[];P.forEach(function(pp){var L=sel(type,function(g){return pp[1](t0(g))&&(!filt||filt(g));});if(L.length)rows.push("- "+pp[0]+": "+fn(L));});
+    if(rows.length){out.push(title);rows.forEach(function(r){out.push(r);});out.push("");}}
+  // 501 / x01, separato per regola di uscita
+  ["single","double","master"].forEach(function(o){
+    block("501 · "+OUT_NAMES[o],"x01",function(L){var a=x01Agg(L.map(function(gp){return legOf(gp[0],gp[1]);}));
+      var s="leg "+a.legs+(a.legs>1?" (vinti "+a.won+")":"")+", media "+F(a.darts?a.pts/a.darts*3:0)+", prime 9 "+F(a.first[3][1]?a.first[3][0]/a.first[3][1]*3:0)+
+        ", fino a 100 "+F(a.until[100][1]?a.until[100][0]/a.until[100][1]*3:0)+", volée <30 "+pct(a.bins[0]+a.bins[1],a.nT)+", 100+ "+(a.bins[5]+a.bins[6]+a.bins[7]+a.bins[8]);
+      if(a.pos[0][1])s+=", freccia 1/2/3 "+F(a.pos[0][0]/a.pos[0][1])+"/"+F(a.pos[1][1]?a.pos[1][0]/a.pos[1][1]:0)+"/"+F(a.pos[2][1]?a.pos[2][0]/a.pos[2][1]:0);
+      if(a.best)s+=", miglior leg "+a.best+" frecce";if(a.coA)s+=", % doppi "+pct(a.coH,a.coA)+" ("+a.coH+"/"+a.coA+")";
+      return s;},function(g){return (g.outRule||"single")===o;});});
+  // 100 frecce per numero
+  var tg={};all.forEach(function(gp){if(gType(gp[0])==="h100")tg[gp[0].target]=1;});
+  Object.keys(tg).forEach(function(t){t=+t;
+    block("100 frecce sul "+(t===25?"bull":t),"h100",function(L){var pts=0,best=0,cnt={},h1=0,h2=0,n=0;
+      L.forEach(function(gp){var p=gp[1];pts+=p.pts;best=Math.max(best,p.pts);for(var z in p.cnt)cnt[z]=(cnt[z]||0)+p.cnt[z];
+        if(p.tz){var k=0;p.tz.forEach(function(v){v.forEach(function(z){var zi=zone(z),pt=(z!=="MISS"&&zi.seg===t)?(zi.bull?(zi.dbl?2:1):zi.mult):0;if(k<50)h1+=pt;else h2+=pt;k++;});});n++;}});
+      var b=hBreak(cnt,t),oth=b.others.slice(0,4).map(function(o){return o[0]+" "+pct(o[1],b.darts);}).join(", ");
+      return L.length+" sess., media "+F(pts/L.length)+" punti (max "+best+"), a segno "+pct(b.on,b.darts)+", tripli "+pct(b.T,b.darts)+", doppi "+pct(b.D,b.darts)+
+        (n?", 1ª/2ª metà "+F(h1/n)+"/"+F(h2/n):"")+", media 501 "+F(avg501(cnt,b.darts))+(oth?" · fuori bersaglio: "+oth:"");},function(g){return g.target===t;});});
+  block("Prima freccia","one",function(L){var d=0,h=0,T=0,p=0;L.forEach(function(gp){var q=gp[1];d+=q.darts;h+=q.hits;T+=q.T;p+=q.pts;});
+    return L.length+" sess., "+d+" frecce, a segno "+pct(h,d)+", tripli "+pct(T,d)+", punti per freccia "+F(d?p/d:0);});
+  block("Linea verticale","vline",function(L){var d=0,l=0,s=0,r=0,m=0,on=0;L.forEach(function(gp){var q=gp[1];d+=q.darts;l+=q.line;s+=q.L;r+=q.R;m+=q.miss;on+=q.on;});
+    return L.length+" sess., sulla linea "+pct(l,d)+", sinistra "+pct(s,d)+", destra "+pct(r,d)+", a segno "+pct(on,d);});
+  ["double","master","single"].forEach(function(o){
+    block("Chiusure · "+(OUT_NAMES[o]||o),"chk",function(L){var ok=0,n=0,d=0;L.forEach(function(gp){var q=gp[1];ok+=q.ok;n+=q.n;d+=q.darts;});
+      return L.length+" sess., chiusi "+ok+"/"+n+" ("+pct(ok,n)+"), frecce per numero "+F(n?d/n:0);},function(g){return g.out===o;});});
+  block("Bob's 27","b27",function(L){var s=0,b=-1e9,r=0;L.forEach(function(gp){var q=gp[1];s+=q.score;b=Math.max(b,q.score);r+=q.reached;});
+    return L.length+" partite, media "+F(s/L.length,0)+" (max "+b+"), doppi raggiunti in media "+F(r/L.length);});
+  block("Giro del mondo a punti","rtws",function(L){var s=0,b=0;L.forEach(function(gp){s+=gp[1].pts;b=Math.max(b,gp[1].pts);});return L.length+" partite, media "+F(s/L.length)+" (max "+b+")";});
+  block("Giro del mondo","rtc",function(L){var d=0,c=0;L.forEach(function(gp){if(gp[1].done){d+=gp[1].darts;c++;}});return L.length+" partite, finite "+c+(c?", frecce medie per finire "+F(d/c):"");});
+  // andamento settimanale della media 501 e del 100 frecce sul 20
+  var wk={};all.forEach(function(gp){var g=gp[0],k=perKey(new Date(g.date),"w"),w=wk[k.k]=wk[k.k]||{t:k.t,x:[],h:[0,0]};
+    if(gType(g)==="x01")w.x.push(gp);if(gType(g)==="h100"&&g.target===20){w.h[0]+=gp[1].pts;w.h[1]++;}});
+  var ks=Object.keys(wk).sort();if(ks.length>1){out.push("Andamento per settimana (media 501 tutte le uscite · 100 frecce sul 20)");
+    ks.forEach(function(k){var w=wk[k],a=w.x.length?x01Agg(w.x.map(function(gp){return legOf(gp[0],gp[1]);})):null;
+      out.push("- "+w.t+": "+(a&&a.darts?F(a.pts/a.darts*3)+" ("+a.legs+" leg)":"—")+" · "+(w.h[1]?F(w.h[0]/w.h[1])+" ("+w.h[1]+" sess.)":"—"));});}
+  return out.join("\n");
+}
+$("sCopy").onclick=function(){toast("Preparo la copia…");setTimeout(function(){copyText(JSON.stringify({players:players,games:games}),"Dati copiati ✓");},30);};
+$("sCoach").onclick=function(){var t;try{t=coachReport();}catch(e){t="Errore nel riepilogo: "+e.message;}copyText(t,"Riepilogo copiato ✓ · incollalo in chat");};
 $("sImpBtn").onclick=function(){$("sImp").hidden=!$("sImp").hidden;};
 $("sImpGo").onclick=function(){try{var d=JSON.parse($("sImpTxt").value);var ids={};games.forEach(function(g){ids[g.id]=1;});var n=0;
   (d.games||[]).forEach(function(g){if(!ids[g.id]){games.push(g);n++;}});deleted=deleted.filter(function(id){return !(d.games||[]).some(function(g){return g.id===id;});});store("gb_deleted",deleted);if(syncCode())fbPutDel(deleted).catch(function(){});(d.players||[]).forEach(function(p){if(players.indexOf(p)<0)players.push(p);});
@@ -2157,7 +2219,7 @@ function renderSyncBox(){
     '<div class="small" style="margin-top:8px">'+st+'</div>'+
     '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="sySync">Sincronizza ora</button><button class="btn" id="syCopy">Copia codice</button><button class="btn" id="syOff">Scollega</button></div>';
   $("sySync").onclick=function(){syncNow();};
-  $("syCopy").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(c).then(function(){toast("Codice copiato ✓");});};
+  $("syCopy").onclick=function(){copyText(c,"Codice copiato ✓");};
   var arm=false;$("syOff").onclick=function(){if(!arm){arm=true;this.textContent="Tocca di nuovo per scollegare";return;}settings.code="";saveSettings();renderSyncBox();toast("Dispositivo scollegato: le partite restano anche online");};
 }
 window.addEventListener("online",function(){syncNow(true);});
