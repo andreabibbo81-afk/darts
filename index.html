@@ -223,6 +223,7 @@ nav.tabs svg{display:block;margin:0 auto 4px}
 .pt td small{color:var(--mut);font-size:11px;margin-left:5px}
 .pt td.best{color:var(--ok);font-weight:800}
 .pt td.na{color:var(--mut)}
+.pt th.pin,.pt td.pin{border-right:2px solid var(--line)}
 .heat{display:block;width:100%;max-width:420px;margin:14px auto 6px}
 .hleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:4px 0 8px;font-size:13px;color:var(--txt)}
 .hleg span{display:inline-flex;align-items:center;gap:6px}
@@ -805,7 +806,7 @@ nav.tabs button svg{border-radius:9px !important}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 31</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 32</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2864,18 +2865,21 @@ function fitPt(){
   document.querySelectorAll(".ptw").forEach(function(w){
     var tb=w.querySelector("table.pt");if(!tb||!w.offsetParent)return;
     var nCol=tb.rows[0].cells.length-1;if(nCol<1)return;
-    var W=w.clientWidth,lab=Math.max(118,Math.min(170,Math.round(W*0.38))),per=Math.max(1,Math.floor((W-lab)/76)),off=+w.dataset.off||0;
-    per=Math.min(per,nCol);off=Math.max(0,Math.min(off,nCol-per));w.dataset.off=off;
-    tb.querySelector("col")||0;
-    for(var r=0;r<tb.rows.length;r++){var cs=tb.rows[r].cells;for(var c=1;c<cs.length;c++){var on=c-1>=off&&c-1<off+per;cs[c].style.display=on?"":"none";}}
+    var W=w.clientWidth,lab=Math.max(118,Math.min(170,Math.round(W*0.38))),per=Math.max(1,Math.floor((W-lab)/76));
+    per=Math.min(per,nCol);
+    // la prima colonna (oggi, questa settimana, questo mese, quest'anno) resta sempre fissa: con ‹ › scorrono solo le altre
+    var pin=per>=2&&nCol>per,step=pin?per-1:per,first=pin?1:0,rest=nCol-first,off=+w.dataset.off||0;
+    off=Math.max(0,Math.min(off,rest-step));w.dataset.off=off;w.dataset.step=step;
+    for(var r=0;r<tb.rows.length;r++){var cs=tb.rows[r].cells;for(var c=1;c<cs.length;c++){var i=c-1,on=(pin&&i===0)||(i>=first+off&&i<first+off+step);
+      cs[c].style.display=on?"":"none";cs[c].classList.toggle("pin",pin&&i===0);}}
     tb.rows[0].cells[0].style.width=lab+"px";
-    var pg=tb.querySelector(".pgr");if(pg){pg.hidden=nCol<=per;pg.querySelector("i").textContent=(off+1)+"–"+(off+per)+" di "+nCol;
-      pg.children[0].disabled=off===0;pg.children[2].disabled=off+per>=nCol;}
+    var pg=tb.querySelector(".pgr");if(pg){pg.hidden=nCol<=per;var a=first+off+1,b=first+off+step;
+      pg.querySelector("i").textContent=(a===b?a:a+"–"+b)+" di "+nCol;
+      pg.children[0].disabled=off===0;pg.children[2].disabled=off+step>=rest;}
   });
 }
-document.addEventListener("click",function(e){var b=e.target.closest("[data-pg]");if(!b)return;var w=b.closest(".ptw"),tb=w.querySelector("table.pt"),vis=0;
-  for(var c=1;c<tb.rows[0].cells.length;c++)if(tb.rows[0].cells[c].style.display!=="none")vis++;
-  w.dataset.off=Math.max(0,(+w.dataset.off||0)+(+b.dataset.pg)*vis);fitPt();});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-pg]");if(!b)return;var w=b.closest(".ptw");
+  w.dataset.off=Math.max(0,(+w.dataset.off||0)+(+b.dataset.pg)*(+w.dataset.step||1));fitPt();});
 var fitT=null;function fitLater(){clearTimeout(fitT);fitT=setTimeout(fitPt,30);}
 window.addEventListener("resize",fitLater);window.addEventListener("orientationchange",fitLater);
 try{new MutationObserver(fitLater).observe(document.getElementById("vStats"),{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}catch(e){}
