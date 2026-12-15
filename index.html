@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 23</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 24</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1871,8 +1871,8 @@ function h100PerTable(sel,target){
       ["Alto : basso",function(a){return a.Si?[fmt(a.So/a.Si,1)+" : 1",null]:null;}]])]);}
   secs.push(["Volée per frecce a segno",[3,2,1,0].map(function(h){return [h+(h===1?" a segno":" a segno"),D(function(a){return a.nV3?Pn(a.hv[h],a.nV3):null;}),h>=2?1:h===0?-1:0];})]);
   var u0=cols[0].a.unit,nb0=cols[0].a.nb,vRows=[];
-  for(var vi=nb0;vi>=0;vi--)(function(vi){vRows.push([String(vi*u0),D(function(a){if(!a.nV)return null;var c=a.vb[vi]||0;return c?[c+"<small>"+fmt(c/a.nV*100,0)+"%</small>",null]:['<span style="opacity:.35">0</span>',null];})]);})(vi);
-  secs.push(["Volée per punteggio<small style=\"text-transform:none;letter-spacing:0\"> · solo le frecce sul numero, a gruppi di "+u0+"</small>",vRows]);
+  for(var vi=nb0;vi>=0;vi--)(function(vi){vRows.push([vi===0?"0–"+(u0-1):vi===nb0?String(vi*u0):(vi*u0)+"+",D(function(a){if(!a.nV)return null;var c=a.vb[vi]||0;return c?[c+"<small>"+fmt(c/a.nV*100,0)+"%</small>",null]:['<span style="opacity:.35">0</span>',null];})]);})(vi);
+  secs.push(["Punti 3 frecce<small style=\"text-transform:none;letter-spacing:0\"> · solo le frecce sul numero · volée e %</small>",vRows]);
   secs.push(["Frecce",[["Tirate",function(a){return [a.darts,null];}],["A segno",N(function(a){return a.on;}),1]].concat(bull?[]:[["Tripli",N(function(a){return a.T;}),1]]).concat([
     ["Doppi",N(function(a){return a.D;}),1],["Singoli",N(function(a){return a.S;}),1],["Mancati",N(function(a){return a.M;}),-1]])]);
   function M(k){return function(a){return a.mx[k]!=null?[a.mx[k],a.mx[k]]:null;};}
