@@ -768,6 +768,13 @@ html.nogap .kp>*+*{margin-top:8px}
   .kp>.kpb{align-self:end}
 }
 @media (min-width:700px) and (min-height:600px){.kp{max-width:640px}.kpn button{height:76px;font-size:32px}.kpmod button{height:72px;font-size:26px}.kpb button{height:70px;font-size:24px}.kpst b{font-size:56px}}
+/* tab rettangolari, tutti della stessa grandezza (niente più pulsanti tondi) */
+.chips{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
+html.nogap .chips>*{margin:0 !important}
+#sTper,#sTargets,#sStart{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chip{border-radius:10px !important;justify-content:center;text-align:center;min-height:48px;padding:8px 6px !important;line-height:1.2;width:100%;display:flex !important;align-items:center}
+.chip .ord{border-radius:5px !important}
+nav.tabs button svg{border-radius:9px !important}
 </style>
 </head>
 <body>
@@ -798,7 +805,7 @@ html.nogap .kp>*+*{margin-top:8px}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 30</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 31</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2242,7 +2249,7 @@ function heatSection(mine,getCnt){
       (parts.length?'<div class="hbar">'+parts.map(function(q){var c=x.p[q[0]]||0;return c?'<i style="flex:'+c+';background:'+COLS[q[0]]+'"></i>':'';}).join("")+'</div>'+
       '<div class="hp">'+parts.map(function(q){var c=x.p[q[0]]||0;return '<span'+(c?'':' class="z"')+'><i style="background:'+COLS[q[0]]+'"></i>'+q[1]+' <b>'+pc(c)+'</b></span>';}).join("")+'</div>':'')+'</div>';});
   return '<div class="sect">Bersaglio · dove finiscono le frecce</div>'+
-    '<div class="chips">'+order.map(function(k){return '<button class="chip'+(k===heatK?" on":"")+'" data-hk="'+k+'">'+esc(groups[k].t)+'</button>';}).join("")+'</div>'+
+    '<div class="chips" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+order.map(function(k){return '<button class="chip'+(k===heatK?" on":"")+'" data-hk="'+k+'">'+esc(groups[k].t)+'</button>';}).join("")+'</div>'+
     heatSvg(G.cnt,max)+
     (max?'<div class="hleg">'+heatLegend(max,G.n||1)+'</div>':'')+
     '<div class="small" style="text-align:center;margin-bottom:10px">Colori in proporzione alla zona più colpita ('+(max?fmt(max/G.n*100)+'%':'—')+') · '+G.n+' frecce. Le percentuali sono sul totale delle frecce tirate.</div>'+
