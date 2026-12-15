@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 16</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 17</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1692,12 +1692,18 @@ function legOf(g,p){
   L.darts=L.turns.reduce(function(a,t){return a+t.n;},0);L.pts=L.turns.reduce(function(a,t){return a+t.sc;},0);
   return L;
 }
+// prima freccia della volée: dove mirava (20 o 19, dedotto dalla zona colpita) e com'è andata
+var AIM={20:{T:"T",L:[5,12],R:[1,18]},19:{L:[7,16],R:[3,17]}};
+function firstAim(z){if(z.bull||!z.seg)return null;var n=z.seg;
+  if(n===20||n===19)return {t:n,k:z.trp?"T":"S"};
+  if(n===5||n===12)return {t:20,k:"L"};if(n===1||n===18)return {t:20,k:"R"};
+  if(n===7||n===16)return {t:19,k:"L"};if(n===3||n===17)return {t:19,k:"R"};return null;}
 function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
     pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
     rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},
-    f1:{T20:0,S20:0,L:0,R:0,O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
+    f1:{20:{T:0,S:0,L:0,R:0,n:0},19:{T:0,S:0,L:0,R:0,n:0},O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
     a.darts+=L.darts;a.pts+=L.pts;a.opp[L.opp][0]+=L.pts;a.opp[L.opp][1]+=L.darts;
     if(L.won){a.won++;if(a.best==null||L.darts<a.best)a.best=L.darts;a.coSum+=L.co;a.coN++;a.coHi=Math.max(a.coHi,L.co);}
@@ -1711,9 +1717,9 @@ function x01Agg(legs){
       if(ld){var lz=zone(ld.z);if(lz.bull)a.fz.B++;else if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
       [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
     tn.forEach(function(t){if(t.s<=170&&t.d){a.bustN++;if(t.bx)a.bustT++;}
-      if(t.d&&t.d.length&&t.s>=200){var z0=zone(t.d[0].z);a.f1.n++;
-        if(z0.seg===20&&z0.trp)a.f1.T20++;else if(z0.seg===20&&!z0.bull)a.f1.S20++;else if(!z0.bull&&(z0.seg===5||z0.seg===12))a.f1.L++;else if(!z0.bull&&(z0.seg===1||z0.seg===18))a.f1.R++;else a.f1.O++;
-        if(t.d.length===3){var r23=t.d[1].v+t.d[2].v;if(!z0.bull&&(z0.seg===5||z0.seg===1)){a.rec.bad[0]+=r23;a.rec.bad[1]++;}else if(z0.seg===20&&!z0.bull){a.rec.good[0]+=r23;a.rec.good[1]++;}}}});
+      if(t.d&&t.d.length&&t.s>170){var z0=zone(t.d[0].z),aim=firstAim(z0);a.f1.n++; // fase punti: da 171 in su (non si può chiudere)
+        if(!aim)a.f1.O++;else{var F1=a.f1[aim.t];F1.n++;F1[aim.k]++;}
+        if(aim&&t.d.length===3){var r23=t.d[1].v+t.d[2].v;if(aim.k==="L"||aim.k==="R"){a.rec.bad[0]+=r23;a.rec.bad[1]++;}else{a.rec.good[0]+=r23;a.rec.good[1]++;}}}});
     L.turns.forEach(function(t,i){
       a.hi=Math.max(a.hi,t.sc);a.nT++;a.bins[scBin(t.sc)]++;a.sc[t.sc]=(a.sc[t.sc]||0)+1;
       [3,4,5].forEach(function(n){if(i<n){a.first[n][0]+=t.sc;a.first[n][1]+=t.n;}});
@@ -1935,11 +1941,13 @@ function perTable(mine,out){
     ["Chiuso su triplo",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.T,n);})],
     ["Chiuso sul bull",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.B,n);})],
     ["Volée sballate",D(function(a){return a.bustN?[fmt(a.bustT/a.bustN*100,0)+"%<small>"+a.bustT+"/"+a.bustN+"</small>",a.bustT/a.bustN]:null;}),-1]]]);
-  secs.push(["1ª freccia della volée · da 200 in su",[
-    ["Triplo 20",D(function(a){return Pc(a.f1.T20,a.f1.n);}),1],["Singolo/doppio 20",D(function(a){return Pc(a.f1.S20,a.f1.n);}),1],
-    ["Sinistra (5, 12)",D(function(a){return Pc(a.f1.L,a.f1.n);}),-1],["Destra (1, 18)",D(function(a){return Pc(a.f1.R,a.f1.n);}),-1],["Altro",D(function(a){return Pc(a.f1.O,a.f1.n);}),-1]]]);
+  function F1r(t,k,lab,dir){return [lab,D(function(a){var g=a.f1[t];return Pc(g[k],g.n);}),dir];}
+  secs.push(["1ª freccia della volée · da 171 in su",[
+    ["Tirata sul 20",D(function(a){return Pc(a.f1[20].n,a.f1.n);})],["Tirata sul 19",D(function(a){return Pc(a.f1[19].n,a.f1.n);})],["Altrove",D(function(a){return Pc(a.f1.O,a.f1.n);}),-1]]]);
+  secs.push(["Sul 20 · dove finisce",[F1r(20,"T","Triplo 20",1),F1r(20,"S","Singolo/doppio 20",1),F1r(20,"L","Sinistra (5, 12)",-1),F1r(20,"R","Destra (1, 18)",-1)]]);
+  secs.push(["Sul 19 · dove finisce",[F1r(19,"T","Triplo 19",1),F1r(19,"S","Singolo/doppio 19",1),F1r(19,"L","Sinistra (7, 16)",-1),F1r(19,"R","Destra (3, 17)",-1)]]);
   secs.push(["Recupero · punti di 2ª+3ª freccia",[
-    ["Dopo la 1ª nel 5 o nell'1",D(function(a){return R(a.rec.bad);}),1],["Dopo la 1ª sul 20",D(function(a){return R(a.rec.good);}),1]]]);
+    ["Dopo la 1ª scappata di lato",D(function(a){return R(a.rec.bad);}),1],["Dopo la 1ª a segno (20 o 19)",D(function(a){return R(a.rec.good);}),1]]]);
   secs.push(["Media per leg della giornata",[0,1,2,3,4].map(function(i){return [i<4?(i+1)+"° leg":"5° e oltre",function(a){var x=a.seq[i];return x&&x[1]?avg3(x):null;},1];})]);
   var rr=[];for(var i=0;i<10;i++)(function(i){rr.push(["Volée "+(i+1),function(a){var x=a.rnd[i];return x&&x[1]?[fmt(x[0]/x[1]),x[0]/x[1]]:null;},1]);})(i);
   secs.push(["Media per volée",rr]);
@@ -2178,8 +2186,9 @@ function coachReport(){
       var fz=a.fz,fn=fz.S+fz.D+fz.T+fz.B;if(fn)s+=", chiuso su singolo/doppio/triplo/bull "+pct(fz.S,fn)+"/"+pct(fz.D,fn)+"/"+pct(fz.T,fn)+"/"+pct(fz.B,fn);
       var cn=a.coD[0]+a.coD[1]+a.coD[2];if(cn)s+=", chiuso con 1ª/2ª/3ª freccia "+pct(a.coD[0],cn)+"/"+pct(a.coD[1],cn)+"/"+pct(a.coD[2],cn);
       if(a.bustN)s+=", volée sballate "+pct(a.bustT,a.bustN);
-      if(a.f1.n)s+=", 1ª freccia (da 200 in su) T20 "+pct(a.f1.T20,a.f1.n)+" S20 "+pct(a.f1.S20,a.f1.n)+" 5/12 "+pct(a.f1.L,a.f1.n)+" 1/18 "+pct(a.f1.R,a.f1.n);
-      if(a.rec.bad[1]&&a.rec.good[1])s+=", 2ª+3ª dopo 1ª nel 5/1 "+F(a.rec.bad[0]/a.rec.bad[1])+" contro "+F(a.rec.good[0]/a.rec.good[1])+" dopo 1ª sul 20";
+      function f1t(t){var g=a.f1[t];return g.n?" sul "+t+" ("+g.n+") T"+t+" "+pct(g.T,g.n)+" S"+t+" "+pct(g.S,g.n)+" sinistra "+pct(g.L,g.n)+" destra "+pct(g.R,g.n):"";}
+      if(a.f1.n)s+=", 1ª freccia da 171 in su:"+f1t(20)+(a.f1[19].n?" ·"+f1t(19):"");
+      if(a.rec.bad[1]&&a.rec.good[1])s+=", 2ª+3ª dopo 1ª scappata di lato "+F(a.rec.bad[0]/a.rec.bad[1])+" contro "+F(a.rec.good[0]/a.rec.good[1])+" dopo 1ª a segno";
       var sq=a.seq.map(function(x,i){return x&&x[1]?(i<4?(i+1)+"°":"5°+")+" "+F(x[0]/x[1]*3):null;}).filter(Boolean);if(sq.length>1)s+=", media per leg della giornata "+sq.join(" · ");
       return s;},function(g){return (g.outRule||"single")===o;});});
   // 100 frecce per numero
