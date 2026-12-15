@@ -1932,7 +1932,7 @@ function perTable(mine,out){
     ["Chiuso su doppio",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.D,n);})],
     ["Chiuso su triplo",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.T,n);})],
     ["Chiuso sul bull",D(function(a){var f=a.fz,n=f.S+f.D+f.T+f.B;return Pc(f.B,n);})],
-    ["Volée sballate (da 170 in giù)",D(function(a){return a.bustN?[fmt(a.bustT/a.bustN*100,0)+"%<small>"+a.bustT+"/"+a.bustN+"</small>",a.bustT/a.bustN]:null;}),-1]]]);
+    ["Volée sballate",D(function(a){return a.bustN?[fmt(a.bustT/a.bustN*100,0)+"%<small>"+a.bustT+"/"+a.bustN+"</small>",a.bustT/a.bustN]:null;}),-1]]]);
   secs.push(["1ª freccia della volée · da 200 in su",[
     ["Triplo 20",D(function(a){return Pc(a.f1.T20,a.f1.n);}),1],["Singolo/doppio 20",D(function(a){return Pc(a.f1.S20,a.f1.n);}),1],
     ["Sinistra (5, 12)",D(function(a){return Pc(a.f1.L,a.f1.n);}),-1],["Destra (1, 18)",D(function(a){return Pc(a.f1.R,a.f1.n);}),-1],["Altro",D(function(a){return Pc(a.f1.O,a.f1.n);}),-1]]]);
