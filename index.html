@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0A1A3F">
 <title>Darts</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -776,6 +776,11 @@ html.nogap .chips>*{margin:0 !important}
 .chip{border-radius:10px !important;justify-content:center;text-align:center;min-height:48px;padding:8px 6px !important;line-height:1.2;width:100%;display:flex !important;align-items:center}
 .chip .ord{border-radius:5px !important}
 nav.tabs button svg{border-radius:9px !important}
+
+/* niente zoom su iPad/iPhone: tocchi rapidi e campi di testo */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,[role=button],.btn{touch-action:manipulation}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -806,7 +811,7 @@ nav.tabs button svg{border-radius:9px !important}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 32</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 33</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2887,6 +2892,10 @@ try{new MutationObserver(fitLater).observe(document.getElementById("vStats"),{ch
 buildSegs();setConn("off");show("vHome");autoReconnect();syncNow(true);
 if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}catch(e){}}
 })();
+</script>
+<script>
+(function(){var p=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false});});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});})();
 </script>
 </body>
 </html>
