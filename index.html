@@ -895,7 +895,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 35</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 36</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1321,7 +1321,7 @@ function onCode(code){
   var L=$("setLast");L.textContent=code+"   →   "+(code==="BTN@"?"Pulsante":z?(z==="MISS"?"Fuori":zone(z).lab):"sconosciuto");L.classList.remove("flash");void L.offsetWidth;L.classList.add("flash");
   if(keepOn&&keepV&&keepV.paused)keepAwake(true);
   if(code==="BTN@"){onButton();return;}
-  if(!z)return;
+  if(!z){if(cur==="vGame")toast("Freccia non letta: codice «"+code.slice(0,16)+"»",4000);return;}
   if(cur==="vGame")throwDart(z);
   else{var zz=zone(z);if(zz.trp)playTriple(zz.seg);else play(hitSound(zz));}
 }
