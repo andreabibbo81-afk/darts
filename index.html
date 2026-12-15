@@ -777,6 +777,90 @@ html.nogap .chips>*{margin:0 !important}
 .chip .ord{border-radius:5px !important}
 nav.tabs button svg{border-radius:9px !important}
 
+/* ================= impaginazione v4 (15/12, n. 34): iPad e telefono in orizzontale ================= */
+/* riquadri statistiche sotto la partita: tutti uguali, in riga, mai sfalsati (anche su iPad vecchi) */
+html.nogap .gstat>*+*{margin-left:0}
+@media (min-width:700px),(orientation:landscape){
+  .gstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-gap:10px;gap:10px;width:100%;max-width:none;justify-content:stretch}
+  .gstat>span{display:block;text-align:center;margin:0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+  .gstat>span>b:only-of-type{display:block}
+}
+/* home: su schermi larghi usa tutto lo spazio; le schede riempiono sempre la riga */
+@media (min-width:700px){
+  #vHome .ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vHome .gc.wide{grid-column:1/-1}
+}
+@media (min-width:900px){
+  #vHome.view{padding-left:max(32px,calc(50vw - 520px));padding-right:max(32px,calc(50vw - 520px))}
+  #vHome .ggrid{grid-gap:14px;gap:14px}
+  html.nogap #vHome .ggrid>*{margin:0}
+  #vHome .gc{min-height:132px;padding:18px 20px}
+  #vHome .gc.wide{min-height:0;padding:22px 56px 22px 88px}
+  #vHome .gc.wide .gi{left:22px}
+  #vHome .gc .gn{font-size:26px}
+  #vHome .gc.hot .gn{font-size:44px}
+  #vHome .gc .gd{font-size:15px}
+  #vHome h1.hero{font-size:52px;margin-top:16px}
+  #vHome .gsec{font-size:13px;margin-top:26px}
+}
+@media (orientation:landscape) and (min-width:900px){
+  #vHome .ggrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #vHome .gc.wide{grid-column:span 2}
+  #vHome .ggrid>.gc:first-child:nth-last-child(2),#vHome .ggrid>.gc:first-child:nth-last-child(2)~.gc{grid-column:span 2}
+}
+
+/* partita, tablet in orizzontale: numero grande a sinistra, centrato; a destra frecce, turno e statistiche */
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .gwrap:not(.online) .cpanel{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+    grid-template-rows:1fr auto auto auto auto auto 1fr;
+    grid-template-areas:"big ." "big name" "big hint" "big slots" "big tt" "big stat" "big .";
+    column-gap:44px;row-gap:16px;align-items:center;justify-items:stretch;text-align:left;padding:22px 40px}
+  .gwrap:not(.online) .big{grid-area:big;justify-self:center;align-self:center;margin:0;line-height:.82;font-size:min(56vh,25vw,400px)}
+  .gwrap:not(.online) .big.l4{font-size:min(42vh,18vw,300px)}
+  .gwrap:not(.online):not(.solo) .big{font-size:min(50vh,18vw,330px)}
+  .gwrap:not(.online):not(.solo) .big.l4{font-size:min(38vh,13.5vw,250px)}
+  .gwrap:not(.online) .cname{grid-area:name;align-self:end;text-align:left;font-size:24px;margin:0}
+  .gwrap:not(.online) .hint{grid-area:hint;justify-content:flex-start;margin:0;min-height:0;padding:0}
+  .gwrap:not(.online) .hint:empty{display:none}
+  .gwrap:not(.online) .slots{grid-area:slots;width:100%;max-width:none;margin:0}
+  .gwrap:not(.online) .slot{height:min(18vh,128px)}
+  .gwrap:not(.online) .slot b{font-size:min(8vh,60px)}
+  .gwrap:not(.online) .tt{grid-area:tt;margin:0;font-size:34px;min-height:0;text-align:left}
+  .gwrap:not(.online) .gstat{grid-area:stat;margin:0;font-size:20px}
+  .gwrap:not(.online) .gstat>span{padding:10px 8px;border-radius:16px}
+  .gwrap:not(.online) .gstat b{font-size:38px}
+  .gwrap:not(.online) .msg{font-size:24px}
+  .gwrap:not(.online):not(.solo) .cpanel{column-gap:30px;padding:20px 28px}
+  .gwrap:not(.online):not(.solo) .gstat{font-size:16px;gap:8px}
+  .gwrap:not(.online):not(.solo) .gstat b{font-size:28px}
+  .gwrap:not(.online):not(.solo) .tt{font-size:28px}
+}
+
+/* partita, tablet in verticale: tutto raccolto al centro, niente vuoti */
+@media (orientation:portrait) and (min-width:700px){
+  .gwrap:not(.online) .cpanel{display:flex;flex-direction:column;justify-content:center;align-items:center}
+  .gwrap:not(.online) .cpanel>*{flex:0 0 auto}
+  .gwrap:not(.online) .big{margin:4px 0 18px}
+  .gwrap:not(.online):not(.solo) .big{font-size:min(44vw,22vh,320px)}
+  .gwrap:not(.online):not(.solo) .big.l4{font-size:min(34vw,17vh,240px)}
+  .gwrap:not(.online) .tt{margin-top:16px}
+  .gwrap:not(.online) .hint{min-height:0;margin-top:16px}
+  .gwrap:not(.online) .hint:empty{display:none}
+  .gwrap:not(.online) .gstat{margin-top:18px}
+  .gwrap:not(.online) .gstat>span{padding:10px 8px}
+}
+
+/* partita, telefono in orizzontale: niente pezzi tagliati con più giocatori */
+@media (orientation:landscape) and (max-height:520px){
+  .gwrap:not(.online) .cpanel{grid-template-columns:auto minmax(0,1fr);column-gap:22px;overflow:hidden}
+  .gwrap:not(.online):not(.solo) .big{font-size:min(44vh,15vw,190px)}
+  .gwrap:not(.online):not(.solo) .big.l4{font-size:min(34vh,11.5vw,150px)}
+  .gwrap:not(.online) .gstat{font-size:13px;gap:6px}
+  .gwrap:not(.online) .gstat b{font-size:20px}
+  .gwrap:not(.online) .gstat>span{padding:3px 4px}
+  .gwrap:not(.online) .slots{min-width:0}
+}
+
 /* niente zoom su iPad/iPhone: tocchi rapidi e campi di testo */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,[role=button],.btn{touch-action:manipulation}
@@ -811,7 +895,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 33</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 34</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
