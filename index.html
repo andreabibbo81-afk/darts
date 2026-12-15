@@ -2098,6 +2098,7 @@ function statsFor(name,list){
 var OUT_NAMES={single:"Normale",master:"Master out",double:"Double out"};
 var PER_NAMES={d:"Giorno",w:"Settimana",m:"Mese",y:"Anno",a:"Sempre"};
 var sv=Object.assign({out:null,per:"d",start:null},load("gb_statview",{}));
+if(sv.per==="a")sv.per=sv.tper||"d";
 function svSave(){store("gb_statview",sv);}
 function oppKind(g,p){if(g.players.length<2)return "solo";return g.players.some(function(q){return q!==p&&botLevel(q.name);})?"bot":"amici";}
 function tgLab(z){if(z==="BULL")return "25";if(z==="DBULL")return "Bull";var m=/^([SDT])(\d+)/.exec(z||"");return m?m[1]+m[2]:null;}
@@ -2454,7 +2455,7 @@ var statSel=null,statMode="x01",statTgt=null;
 function perPick(list){
   var lastK=null,lastT="";list.forEach(function(gp){var pk=perKey(new Date(gp[0].date),sv.per);if(lastK==null||pk.k>lastK){lastK=pk.k;lastT=pk.t;}});
   var sel=sv.per==="a"?list:list.filter(function(gp){return perKey(new Date(gp[0].date),sv.per).k===lastK;});
-  if(list.length)$("sPerTop").innerHTML='<div class="sect">Periodo</div><div class="seg per5" id="sPer">'+["d","w","m","y","a"].map(function(k){return '<button data-per="'+k+'"'+(k===sv.per?' class="on"':'')+'>'+PER_NAMES[k]+'</button>';}).join("")+'</div>';
+  if(list.length)$("sPerTop").innerHTML='<div class="sect">Periodo</div><div class="seg per5" id="sPer">'+["d","w","m","y"].map(function(k){return '<button data-per="'+k+'"'+(k===sv.per?' class="on"':'')+'>'+PER_NAMES[k]+'</button>';}).join("")+'</div>';
   return {sel:sel,lab:sel.length?{d:lastT,w:"settimana "+lastT,m:lastT,y:"anno "+lastT,a:"da sempre"}[sv.per]:""};
 }
 function perLabT(P){return P.lab?" · "+P.lab:"";}
