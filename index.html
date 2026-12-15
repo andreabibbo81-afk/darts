@@ -383,7 +383,7 @@ html.nogap .gstat>*+*{margin-left:22px}
     <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 18</div>
+  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 19</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1714,7 +1714,7 @@ function x01Agg(legs){
     if(L.won){var db=L.darts;a.dist[db<=18?0:db<=21?1:db<=24?2:db<=30?3:db<=36?4:5]++;var dk=Math.max(9,Math.min(60,db));a.dx[dk]=(a.dx[dk]||0)+1;a.dxN++;}
     var si=Math.min(L.seq,5)-1;a.seq[si]=a.seq[si]||[0,0];a.seq[si][0]+=L.pts;a.seq[si][1]+=L.darts;
     if(L.det&&L.won&&tn.length){var lt=tn[tn.length-1],ld=lt.d[lt.d.length-1];if(lt.d.length<=3)a.coD[lt.d.length-1]++;
-      if(ld){var lz=zone(ld.z);if(lz.bull)a.fz.B++;else if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
+      if(ld){var lz=zone(ld.z);if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
       [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
     // tentativi di chiusura (double/master out): ogni freccia tirata quando il rimanente si chiude con un doppio (pari fino a 40 o 50) o, nel master, con un triplo (multiplo di 3 fino a 60)
     if(L.det&&L.out!=="single")tn.forEach(function(t){(t.d||[]).forEach(function(d){var b=d.b,dOk=b===50||(b<=40&&b%2===0&&b>1),tOk=L.out==="master"&&b%3===0&&b<=60;
@@ -1940,6 +1940,9 @@ function perTable(mine,out){
     ["Chiuso con la 1ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[0],n);})],
     ["Chiuso con la 2ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[1],n);})],
     ["Chiuso con la 3ª freccia",D(function(a){var n=a.coD[0]+a.coD[1]+a.coD[2];return Pc(a.coD[2],n);})],
+    ["Chiuso su singolo",D(function(a){var f=a.fz,n=f.S+f.D+f.T;return out==="single"&&n?Pc(f.S,n):null;})],
+    ["Chiuso su doppio",D(function(a){var f=a.fz,n=f.S+f.D+f.T;return Pc(f.D,n);})],
+    ["Chiuso su triplo",D(function(a){var f=a.fz,n=f.S+f.D+f.T;return Pc(f.T,n);})],
     ["Doppi riusciti",D(function(a){return a.mo.D[1]?Pc(a.mo.D[0],a.mo.D[1]):null;}),1],
     ["Tripli riusciti (master)",D(function(a){return a.mo.T[1]?Pc(a.mo.T[0],a.mo.T[1]):null;}),1],
     ["Totale doppi + tripli",D(function(a){var h=a.mo.D[0]+a.mo.T[0],n=a.mo.D[1]+a.mo.T[1];return n?Pc(h,n):null;}),1],
@@ -2186,6 +2189,7 @@ function coachReport(){
       if(a.best)s+=", miglior leg "+a.best+" frecce";if(a.coA)s+=", % doppi "+pct(a.coH,a.coA)+" ("+a.coH+"/"+a.coA+")";
       if(a.rem[5][1])s+=", rimanente dopo 9/12/15 frecce "+F(a.rem[3][0]/a.rem[3][1],0)+"/"+F(a.rem[4][0]/a.rem[4][1],0)+"/"+F(a.rem[5][0]/a.rem[5][1],0);
       if(a.fin[60][1])s+=", frecce per chiudere da ≤100 "+F(a.fin[100][1]?a.fin[100][0]/a.fin[100][1]:0)+" e da ≤60 "+F(a.fin[60][0]/a.fin[60][1]);
+      var fz=a.fz,fn=fz.S+fz.D+fz.T;if(fn)s+=", chiuso su "+(o==="single"?"singolo "+pct(fz.S,fn)+" · ":"")+"doppio "+pct(fz.D,fn)+" · triplo "+pct(fz.T,fn);
       if(a.mo.D[1])s+=", doppi riusciti "+pct(a.mo.D[0],a.mo.D[1])+" ("+a.mo.D[0]+"/"+a.mo.D[1]+")";if(a.mo.T[1])s+=", tripli riusciti "+pct(a.mo.T[0],a.mo.T[1])+" ("+a.mo.T[0]+"/"+a.mo.T[1]+")";
       var cn=a.coD[0]+a.coD[1]+a.coD[2];if(cn)s+=", chiuso con 1ª/2ª/3ª freccia "+pct(a.coD[0],cn)+"/"+pct(a.coD[1],cn)+"/"+pct(a.coD[2],cn);
       if(a.bustN)s+=", volée sballate "+pct(a.bustT,a.bustN);
