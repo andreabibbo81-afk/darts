@@ -266,7 +266,9 @@ nav.tabs svg{display:block;margin:0 auto 4px}
   .gact .btn{padding:12px 6px}
   .ov svg{width:min(70vh,60vw)}
 }
-@media (min-width:700px){.view{padding-left:max(20px,calc(50vw - 330px));padding-right:max(20px,calc(50vw - 330px))}}
+@media (min-width:700px){.view{padding-left:max(20px,calc(50vw - 520px));padding-right:max(20px,calc(50vw - 520px))} /* schermi larghi (iPad): le pagine usano tutta la larghezza, fino a 1040px di contenuto */
+nav.tabs{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)} /* barra in basso sempre da bordo a bordo */
+.h1c{max-width:none}}
 /* ---- partita: scritte più grandi (v2) ---- */
 .cname{font-size:18px}
 .slots{max-width:540px}
@@ -895,7 +897,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 38</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 39</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2842,6 +2844,10 @@ async function fbListGames(){
   }while(tok);
   return out;
 }
+// indice delle partite sul server: {id: rev}. Così ogni sincronizzazione legge 1 documento invece di tutte le partite (quota gratuita di Firebase)
+async function fbGetIdx(){var r=await fetch(fbUrl("/info/indice"));if(r.status===404)return null;if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();try{return JSON.parse(j.fields.dati.stringValue);}catch(e){return null;}}
+async function fbPutIdx(d){var r=await fetch(fbUrl("/info/indice"),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{dati:{stringValue:JSON.stringify(d)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}
+async function fbGetGame(id){var r=await fetch(fbUrl("/partite/"+id));if(r.status===404)return null;if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();try{return JSON.parse(j.fields.dati.stringValue);}catch(e){return null;}}
 async function fbGetDel(){var r=await fetch(fbUrl("/info/cancellate"));if(r.status===404)return [];if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();try{return JSON.parse(j.fields.dati.stringValue);}catch(e){return [];}}
 async function fbPutDel(d){var r=await fetch(fbUrl("/info/cancellate"),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{dati:{stringValue:JSON.stringify(d)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}
 async function fbGetRen(){var r=await fetch(fbUrl("/info/rinomine"));if(r.status===404)return [];if(!r.ok)throw new Error("HTTP "+r.status);var j=await r.json();try{return JSON.parse(j.fields.dati.stringValue);}catch(e){return [];}}
@@ -2868,18 +2874,23 @@ async function syncNow(quietly){
     var newR=rren.filter(function(x){return !have[key(x)];});
     if(newR.length){newR.forEach(function(x){renames.push(x);applyRen(x[0],x[1]);});store("gb_renames",renames);if(cur==="vStats"||cur==="vHome"||cur==="vSet")show(cur);}
     if(renames.length>rren.length)await fbPutRen(renames);
-    // 2. scarico le partite degli altri dispositivi e le unisco
-    var remote=await fbListGames(),ids={},rids={},added=0;
-    games.forEach(function(g){ids[g.id]=1;});
-    var rrev={};
-    for(var r=0;r<remote.length;r++){var g=remote[r];if(isDel(g.id)){await fbDelGame(g.id);continue;}rids[g.id]=1;rrev[g.id]=g.rev||0;
+    // 2. scarico solo le partite che mi mancano (guardando l'indice) e le unisco
+    var ids={},rids={},added=0,rrev={},remote=[],loc={};
+    games.forEach(function(g){ids[g.id]=1;loc[g.id]=g.rev||0;});
+    var idx=await fbGetIdx(),idxCh=false;
+    if(!idx){ // prima volta con l'indice: lo costruisco leggendo tutte le partite una sola volta
+      remote=await fbListGames();idx={};remote.forEach(function(g){idx[g.id]=g.rev||0;});idxCh=true;}
+    else{for(var ik in idx){var id0=Number(ik);if(isDel(id0))continue;if(!ids[id0]||loc[id0]<(idx[ik]||0)){var gg=await fbGetGame(id0);if(gg)remote.push(gg);}}
+      for(var ik2 in idx){var id2=Number(ik2);if(isDel(id2)){await fbDelGame(id2);delete idx[ik2];idxCh=true;}else{rids[id2]=1;rrev[id2]=idx[ik2]||0;}}}
+    for(var r=0;r<remote.length;r++){var g=remote[r];if(isDel(g.id)){await fbDelGame(g.id);delete idx[g.id];idxCh=true;continue;}rids[g.id]=1;rrev[g.id]=g.rev||0;
       renames.forEach(function(x){g.players.forEach(function(q){if(q.name===x[0])q.name=x[1];});});
       if(!ids[g.id]){games.push(g);ids[g.id]=1;added++;}
       else if((g.rev||0)>0){for(var li=0;li<games.length;li++)if(games[li].id===g.id&&(games[li].rev||0)<(g.rev||0)){games[li]=g;break;}}}
     games.sort(function(a,b){return a.id-b.id;});store("gb_games",games);
     // 3. carico quelle che il server non ha ancora
     var up=games.filter(function(g){return !rids[g.id]||(g.rev||0)>rrev[g.id];});
-    for(var k=0;k<up.length;k++)await fbPutGame(up[k]);
+    for(var k=0;k<up.length;k++){await fbPutGame(up[k]);idx[up[k].id]=up[k].rev||0;idxCh=true;}
+    if(idxCh){var idx2=await fbGetIdx()||{};for(var kk in idx2)if(!(kk in idx)&&!isDel(Number(kk)))idx[kk]=idx2[kk];await fbPutIdx(idx);} // unisco con eventuali aggiunte fatte intanto da un altro dispositivo
     // 4. giocatori: unione dei nomi
     var rp=await fbGetPlayers(),ch=false;
     rp.forEach(function(n){renames.forEach(function(x){if(n===x[0])n=x[1];});if(players.indexOf(n)<0){players.push(n);ch=true;}});
@@ -2915,7 +2926,8 @@ function renderSyncBox(){
   var arm=false;$("syOff").onclick=function(){if(!arm){arm=true;this.textContent="Tocca di nuovo per scollegare";return;}settings.code="";saveSettings();renderSyncBox();toast("Dispositivo scollegato: le partite restano anche online");};
 }
 window.addEventListener("online",function(){syncNow(true);});
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncNow(true);});
+var lastAutoSync=0; // riaprendo l'app sincronizzo al massimo una volta ogni 2 minuti
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-lastAutoSync>120000){lastAutoSync=Date.now();syncNow(true);}});
 
 /* ================= impostazioni ================= */
 function renderSet(){
