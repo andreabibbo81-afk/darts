@@ -479,6 +479,50 @@ html.nogap .seg button+button{margin-left:2px}
   .cpanel{border-radius:30px;padding:24px}
   #vGame .kicker{font-size:17px;padding:8px 16px}
 }
+
+/* ---- impostazioni e statistiche: solo grafica (15/12) ---- */
+.tcard{padding:4px 16px 14px}
+.tcard .toggle:first-child{border-top:0}
+.tcard>.row:first-child{padding:14px 0 6px}
+.bkcard .row{flex-wrap:wrap}
+.bkcard .row .btn{flex:1 1 auto}
+#vStats .sect{display:flex;align-items:center;color:var(--txt);font-size:12px;font-weight:800;letter-spacing:1.6px;margin:30px 0 12px}
+#vStats .sect::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--acc);margin-right:9px;flex:none}
+#vStats .sect small{color:var(--mut);font-weight:600;letter-spacing:.3px;text-transform:none;margin-left:6px}
+#sModes,#sX01,#sTgtWrap .chips{gap:8px}
+#sX01>.seg{margin-top:2px}
+/* riquadri del riepilogo */
+.sgrid{background:none;border:0;border-radius:0;gap:8px}
+.sgrid>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sgrid .kl{font-weight:700}
+.sgrid .kv{font-size:28px;line-height:1.1;margin-top:4px}
+.dgrid div{border-radius:12px;padding:10px 6px}
+.dgrid b{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:800}
+/* tabelle per periodo */
+.ptw{background:var(--card);border-color:var(--line);border-radius:16px}
+.pt th:first-child,.pt td:first-child{background:var(--card)}
+.pt thead th,.pt thead th:first-child{background:#0C1E4A;color:var(--txt);padding-top:11px;padding-bottom:9px}
+.pt td{border-top-color:rgba(31,54,117,.7)}
+.pt tr:not(.sh):nth-child(even) td{background-color:rgba(255,255,255,.03)}
+.pt tr:not(.sh):nth-child(even) td:first-child{background:#132A62}
+.pt tr.sh td{background:#0C1E4A;color:var(--acc);font-weight:800;font-size:11.5px;padding-top:14px;padding-bottom:8px;border-top:1px solid var(--line)}
+.pt tr.sh td:first-child{background:#0C1E4A}
+.pt td.best{color:var(--ok)}
+.sumt table{background:var(--card);border-radius:14px;overflow:hidden}
+.sumt td,.sumt th{padding:8px 10px}
+/* bersaglio */
+.heat{max-width:380px;background:radial-gradient(closest-side,rgba(255,255,255,.04),rgba(255,255,255,0));border-radius:50%}
+.hlist{background:var(--card)}
+/* ultime partite */
+.games{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.games .g{border-top:1px solid var(--line);padding:13px 0;gap:10px}
+.games .g:first-child{border-top:0}
+.games .g span:last-child{text-align:right;color:var(--mut)}
+.games .g b{color:var(--txt)}
+.games:has(>.small){background:none;border:0;padding:0}
+.pt tr.sh{background:#0C1E4A}
+.pt tr.sh td{background:transparent}
+.pt tr.sh td:first-child{background:#0C1E4A;white-space:nowrap;overflow:visible;z-index:2;border-right-color:transparent}
 </style>
 </head>
 <body>
@@ -510,7 +554,7 @@ html.nogap .seg button+button{margin-left:2px}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 26</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 27</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -613,11 +657,11 @@ html.nogap .seg button+button{margin-left:2px}
   <div class="sect">Ultime partite</div>
   <div class="games" id="sGames"></div>
   <div class="sect">Copia di sicurezza</div>
-  <div class="row"><button class="btn pri" id="sCoach">Copia per il coach</button></div>
+  <div class="card bkcard"><div class="row"><button class="btn pri" id="sCoach">Copia per il coach</button></div>
   <div class="row" style="margin-top:8px"><button class="btn" id="sCopy">Salva file dati</button><button class="btn" id="sFileBtn">Apri file dati</button><button class="btn" id="sImpBtn">Incolla dati</button></div>
   <input type="file" id="sFile" accept=".json,application/json,text/plain" hidden>
-  <button class="btn" id="sClear" style="margin-top:10px;color:var(--red);border-color:var(--red)">Cancella tutte le partite</button>
-  <div id="sImp" hidden style="margin-top:8px"><textarea id="sImpTxt" style="width:100%;min-height:90px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;user-select:text"></textarea><button class="btn" id="sImpGo" style="margin-top:6px">Importa</button></div>
+  <button class="btn" id="sClear" style="margin-top:12px;width:100%;color:var(--red);border-color:rgba(255,90,78,.5)">Cancella tutte le partite</button>
+  <div id="sImp" hidden style="margin-top:8px"><textarea id="sImpTxt" style="width:100%;min-height:90px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;user-select:text"></textarea><button class="btn" id="sImpGo" style="margin-top:6px">Importa</button></div></div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -640,16 +684,16 @@ html.nogap .seg button+button{margin-left:2px}
   <div class="sect">Bull</div>
   <div class="seg" data-set="fatBull"><button data-v="0">25 / 50</button><button data-v="1">50 / 50</button></div>
   <div class="sect">Luci della board</div>
-  <div class="toggle"><span>Spegni le luci colorate della board</span><button class="sw" data-sw="ledOff"></button></div>
-  <div class="small">Le luci si spengono quando la board si collega e a ogni cambio di turno. Per riaccenderle disattiva questa voce e spegni e riaccendi la board.</div>
+  <div class="card tcard"><div class="toggle"><span>Spegni le luci colorate della board</span><button class="sw" data-sw="ledOff"></button></div>
+  <div class="small">Le luci si spengono quando la board si collega e a ogni cambio di turno. Per riaccenderle disattiva questa voce e spegni e riaccendi la board.</div></div>
   <div class="sect">Suoni</div>
-  <div class="row"><span class="small" style="width:70px">Volume</span><input type="range" id="setVol" min="0" max="100"><span class="mono" id="setVolV" style="width:44px;text-align:right"></span></div>
+  <div class="card tcard"><div class="row"><span class="small" style="width:70px">Volume</span><input type="range" id="setVol" min="0" max="100"><span class="mono" id="setVolV" style="width:44px;text-align:right"></span></div>
   <div class="toggle"><span>Voce che annuncia il punteggio</span><button class="sw" data-sw="voice"></button></div>
   <div class="toggle"><span>Vibrazione a ogni freccia</span><button class="sw" data-sw="vibe"></button></div>
   <div class="toggle"><span>Schermo intero durante la partita</span><button class="sw" data-sw="full"></button></div>
-  <button class="btn" id="setDemo" style="margin-top:6px">▶ Ascolta i suoni</button>
+  <button class="btn" id="setDemo" style="margin-top:8px;width:100%">▶ Ascolta i suoni</button></div>
   <div class="sect">Se la board non si collega</div>
-  <ol class="small" style="padding-left:18px;margin:0">
+  <ol class="small card" style="padding:14px 14px 14px 34px;margin:0">
     <li>Chiudi del tutto l'app Granboard (Impostazioni → App → Granboard → Arresto forzato).</li>
     <li>Premi un paio di settori per svegliare la board.</li>
     <li>Bluetooth e Posizione attivi; in Chrome consenti «Dispositivi nelle vicinanze».</li>
