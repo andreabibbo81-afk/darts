@@ -484,7 +484,8 @@ html.nogap .gstat>*+*{margin-left:22px}
   <div class="games" id="sGames"></div>
   <div class="sect">Copia di sicurezza</div>
   <div class="row"><button class="btn pri" id="sCoach">Copia per il coach</button></div>
-  <div class="row" style="margin-top:8px"><button class="btn" id="sCopy">Copia i dati</button><button class="btn" id="sImpBtn">Incolla dati</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="sCopy">Salva file dati</button><button class="btn" id="sFileBtn">Apri file dati</button><button class="btn" id="sImpBtn">Incolla dati</button></div>
+  <input type="file" id="sFile" accept=".json,application/json,text/plain" hidden>
   <button class="btn" id="sClear" style="margin-top:10px;color:var(--red);border-color:var(--red)">Cancella tutte le partite</button>
   <div id="sImp" hidden style="margin-top:8px"><textarea id="sImpTxt" style="width:100%;min-height:90px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;user-select:text"></textarea><button class="btn" id="sImpGo" style="margin-top:6px">Importa</button></div>
   <div class="grow"></div>
@@ -1262,7 +1263,7 @@ $("qNo").onclick=function(){$("ovQuit").hidden=true;};
 $("sClear").onclick=function(){var nm=MODE_NAMES[statMode],n=games.filter(function(g){return gType(g)===statMode;}).length;
   if(!n){toast("Nessuna partita di "+nm+" da cancellare");return;}
   $("cTitle").textContent="Cancello le partite di "+nm+"?";
-  $("cText").textContent="Si cancellano le "+n+" partite salvate di "+nm+" (di tutti i giocatori), anche sugli altri dispositivi collegati con il codice. Gli altri giochi restano come sono. Non si può annullare: se vuoi tenerne una copia, prima premi «Copia i dati».";
+  $("cText").textContent="Si cancellano le "+n+" partite salvate di "+nm+" (di tutti i giocatori), anche sugli altri dispositivi collegati con il codice. Gli altri giochi restano come sono. Non si può annullare: se vuoi tenerne una copia, prima premi «Salva file dati».";
   $("ovClear").hidden=false;};
 $("cNo").onclick=function(){$("ovClear").hidden=true;};
 $("cYes").onclick=function(){
@@ -2122,12 +2123,22 @@ function coachReport(){
       out.push("- "+w.t+": "+(a&&a.darts?F(a.pts/a.darts*3)+" ("+a.legs+" leg)":"—")+" · "+(w.h[1]?F(w.h[0]/w.h[1])+" ("+w.h[1]+" sess.)":"—"));});}
   return out.join("\n");
 }
-$("sCopy").onclick=function(){toast("Preparo la copia…");setTimeout(function(){copyText(JSON.stringify({players:players,games:games}),"Dati copiati ✓");},30);};
+/* Salva tutto l'archivio in un file (niente appunti: con tante partite il testo è troppo grande e bloccava l'app) */
+$("sCopy").onclick=function(){var t,f,nm="darts-dati-"+new Date().toISOString().slice(0,10)+".json";
+  try{t=JSON.stringify({players:players,games:games});}catch(e){toast("Errore nel preparare i dati");return;}
+  var blob=new Blob([t],{type:"application/json"});
+  function down(){try{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u);},4000);toast("File salvato ✓ · "+nm,3500);}catch(e){toast("Salvataggio non riuscito");}}
+  try{f=new File([blob],nm,{type:"application/json"});}catch(e){f=null;}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Dati darts"}).then(function(){toast("File pronto ✓");},function(e){if(!e||e.name!=="AbortError")down();});}
+  else down();};
+$("sFileBtn").onclick=function(){$("sFile").value="";$("sFile").click();};
+$("sFile").onchange=function(){var fl=this.files&&this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){importData(String(r.result));};r.onerror=function(){toast("File non leggibile");};r.readAsText(fl);};
 $("sCoach").onclick=function(){var t;try{t=coachReport();}catch(e){t="Errore nel riepilogo: "+e.message;}copyText(t,"Riepilogo copiato ✓ · incollalo in chat");};
 $("sImpBtn").onclick=function(){$("sImp").hidden=!$("sImp").hidden;};
-$("sImpGo").onclick=function(){try{var d=JSON.parse($("sImpTxt").value);var ids={};games.forEach(function(g){ids[g.id]=1;});var n=0;
+$("sImpGo").onclick=function(){importData($("sImpTxt").value);};
+function importData(txt){try{var d=JSON.parse(txt);var ids={};games.forEach(function(g){ids[g.id]=1;});var n=0;
   (d.games||[]).forEach(function(g){if(!ids[g.id]){games.push(g);n++;}});deleted=deleted.filter(function(id){return !(d.games||[]).some(function(g){return g.id===id;});});store("gb_deleted",deleted);if(syncCode())fbPutDel(deleted).catch(function(){});(d.players||[]).forEach(function(p){if(players.indexOf(p)<0)players.push(p);});
-  games.sort(function(a,b){return a.id-b.id;});store("gb_games",games);store("gb_players",players);toast(n+" partite importate");$("sImp").hidden=true;renderStats();syncNow(true);}catch(e){toast("Testo non valido");}};
+  games.sort(function(a,b){return a.id-b.id;});store("gb_games",games);store("gb_players",players);toast(n+" partite importate");$("sImp").hidden=true;renderStats();syncNow(true);}catch(e){toast("Dati non validi");}}
 
 /* ================= statistiche su più dispositivi (Firebase Firestore, via REST) ================= */
 var FB={key:"AIzaSyCzwM5mlsWK73YifdNJxh8m9K-OZxcc8e4",base:"https://firestore.googleapis.com/v1/projects/darts-granboard/databases/(default)/documents"};
