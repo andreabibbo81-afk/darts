@@ -895,7 +895,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 37</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 38</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1374,8 +1374,12 @@ document.addEventListener("click",function(e){
 });
 
 /* ================= home ================= */
-// tempo di allenamento: inizio partita (id) → salvataggio (date); al massimo 20 secondi a freccia, così una partita lasciata aperta non gonfia il totale
-function gameSecs(g){var t=(new Date(g.date).getTime()-g.id)/1000,d=0;(g.players||[]).forEach(function(q){d+=q.darts||0;});
+// tempo di allenamento: dall'inizio all'ultima freccia; se tra una freccia e l'altra passa più di 1 minuto, conta solo 1 minuto (la pausa in più si toglie)
+var MAX_GAP=60;
+function playSecs(g){var dt=g.dt;if(!dt||!dt.length)return null;var prev=g.t0||g.id,t=0;
+  dt.forEach(function(x){var d=(x-prev)/1000;if(d>0)t+=Math.min(d,MAX_GAP);prev=x;});return Math.round(t);}
+// partite salvate prima di questa modifica (senza ora delle frecce): inizio → salvataggio, al massimo 20 secondi a freccia
+function gameSecs(g){if(g.sec!=null)return g.sec;var t=(new Date(g.date).getTime()-g.id)/1000,d=0;(g.players||[]).forEach(function(q){d+=q.darts||0;});
   if(!isFinite(t)||t<0)t=0;if(d)t=Math.min(t,d*20);return t;}
 function durTxt(sec){var m=Math.round(sec/60);if(m<60)return m+" min";var h=Math.floor(m/60);m=m%60;return h+" h"+(m?" "+m+" min":"");}
 // il giocatore "di casa": quello con più partite salvate (non per forza il primo della lista)
@@ -1400,7 +1404,7 @@ function renderTimeTable(me){
   var secs=[["Totale",gen],
     ["Tempo per gioco",modes.map(function(k){return [MODE_NAMES[k]||k,function(a){var x=a.by[k];return x?[durTxt(x[0]),x[0]]:null;},1];})],
     ["Frecce per gioco",modes.map(function(k){return [MODE_NAMES[k]||k,function(a){var x=a.by[k];return x?[x[1].toLocaleString("it-IT")+"<small>"+x[2]+"×</small>",x[1]]:null;},1];})]];
-  $("sTime").innerHTML=h+ptHtml(cols,secs)+'<div class="small" style="margin-top:6px">Tempo dentro le partite, da Inizia alla fine (al massimo 20 secondi a freccia). Solo le tue frecce.</div>';
+  $("sTime").innerHTML=h+ptHtml(cols,secs)+'<div class="small" style="margin-top:6px">Tempo dall’inizio all’ultima freccia: se tra una freccia e l’altra passa più di 1 minuto, conta solo il primo minuto. Solo le tue frecce.</div>';
 }
 // la scelta in alto vale per tutta la pagina: porta con sé anche il periodo delle tabelle sotto (che resta modificabile)
 $("sTime").addEventListener("click",function(e){var b=e.target.closest("[data-tper]");if(b){sv.tper=b.dataset.tper;sv.per=sv.tper;heatK=null;svSave();var y=$("vStats").scrollTop;renderStats();$("vStats").scrollTop=y;}});
@@ -1497,7 +1501,7 @@ function finOK(zi){if(game.outRule==="single")return true;if(game.outRule==="dou
 function notReady(){return !!(game&&!game.over&&game.ready===false);}
 function startGo(){
   if(online&&!myTurn()){toast("Deve iniziare "+P().name);return;}
-  game.ready=true;ledOff();play("change");say("Via, tira "+P().name);toast("Via!");renderGame();
+  game.ready=true;game.t0=Date.now();ledOff();play("change");say("Via, tira "+P().name);toast("Via!");renderGame();
 }
 function onButton(){
   if(cur!=="vGame"){return;}
@@ -1511,10 +1515,11 @@ function throwDart(z,fromBot){
   if(online&&!myTurn()){toast("Tocca a "+P().name);return;}
   if(notReady()){ // freccia tirata prima del pulsante: la partita parte da sola e la freccia vale
     if(online&&!myTurn()){toast("Deve iniziare "+P().name);return;}
-    game.ready=true;say("Via");}
+    game.ready=true;game.t0=Date.now();say("Via");}
   if(P().bot&&!fromBot){toast("Sta tirando "+P().name);return;}
   if(game.wait){toast("Togli le freccette e premi il pulsante della board");play("out");return;}
   snap();
+  (game.dt=game.dt||[]).push(Date.now()); // ora di ogni freccia, per il tempo di allenamento
   if(game.type==="x01")dartX01(z);else dartOther(z);
   if(fromBot){var td=T().darts;td[td.length-1].xy=botXY;}
   renderGame(true);
@@ -2161,7 +2166,7 @@ function showSummary(){
 /* ================= statistiche ================= */
 function isCoDart(b,rule){if(rule==="single")return b<=60||b===50;if(rule==="double")return b===50||(b<=40&&b%2===0&&b>1);return b<=60||b===50;}
 function saveGame(){
-  var g=game,rec={id:g.id,date:new Date().toISOString(),type:g.type};
+  var g=game,rec={id:g.id,date:new Date().toISOString(),type:g.type},sec=playSecs(g);if(sec!=null)rec.sec=sec;
   if(g.type==="x01"){
     rec.start=g.start;rec.inRule=g.inRule;rec.outRule=g.outRule;rec.fatBull=!!g.fatBull;
     rec.players=g.players.map(function(q,i){
