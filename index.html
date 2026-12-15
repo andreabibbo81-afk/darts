@@ -362,28 +362,155 @@ html.nogap .gstat>*+*{margin-left:22px}
   .gstat b{font-size:40px}
   .gact .btn{padding:24px 10px}
 }
+
+/* ================= grafica v3 (15/12): più leggibile, stesso stile "Stadio" ================= */
+:root{--bg:#081634;--card:#10255A;--card2:#0D1F4B;--line:#1F3675;--mut:#A5B6DC;--acc:#FFD400;--ink:#0A1A3F;--glow:rgba(255,212,0,.16)}
+.view{background:radial-gradient(130% 55% at 85% -8%,#173677 0%,rgba(23,54,119,0) 62%),var(--bg)}
+.top{min-height:44px}
+.brand{font-size:13px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
+.brand b{color:var(--txt);font-weight:800}
+.kicker{color:var(--mut)}
+/* collegamento board: ben visibile */
+.pill{background:var(--card2);border-color:var(--line);font-weight:700;padding:9px 14px}
+.pill:not(.on):not(.busy){border-color:var(--acc);color:var(--acc)}
+.pill:not(.on):not(.busy) .dot{background:var(--acc)}
+.pill.on{border-color:rgba(62,207,142,.55);color:#BFF3DA}
+.pill.on .dot{box-shadow:0 0 0 4px rgba(62,207,142,.18)}
+/* titoli */
+h1.hero{font-size:56px;line-height:.92;margin:26px 0 8px;letter-spacing:-.5px}
+h2.t{font-size:40px;margin:18px 0 6px}
+.sect{color:var(--mut);font-weight:700;letter-spacing:1.6px;margin:24px 0 10px}
+/* home: numeri in evidenza */
+#homeKpi:empty{display:none}
+.kpis{gap:8px;margin-top:20px}
+.kpis>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px}
+.kpis .kv{color:var(--acc);line-height:1.05;margin-top:2px}
+/* home: giochi a schede */
+.gsec{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:26px 0 10px;display:flex;align-items:center}
+.gsec::after{content:"";flex:1;height:1px;background:var(--line);margin-left:12px}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html.nogap .ggrid>*{margin:0 0 10px}
+.gc{display:block;position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 15px;min-height:128px;overflow:hidden;transition:transform .12s,background .12s}
+.gc:active{transform:scale(.97);background:#163073}
+.gc .gi{display:block;width:40px;height:40px;border-radius:12px;background:rgba(255,212,0,.12);color:var(--acc);margin-bottom:12px;position:relative}
+.gc .gi svg{position:absolute;left:8px;top:8px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gc .gn{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:24px;line-height:1;text-transform:uppercase}
+.gc .gd{display:block;font-size:13px;line-height:1.3;color:var(--mut);margin-top:5px}
+.gc.wide{grid-column:1/-1;min-height:0;padding:16px 44px 16px 72px}
+.gc.wide .gi{position:absolute;left:16px;top:50%;margin:-20px 0 0}
+.gc.wide::after{content:"→";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--mut)}
+.gc.hot{background:var(--acc);border-color:var(--acc);color:var(--ink);box-shadow:0 10px 30px -12px rgba(255,212,0,.55)}
+.gc.hot .gn{font-size:40px}
+.gc.hot .gd,.gc.hot::after{color:#2B3561}
+.gc.hot .gi{background:var(--ink);color:var(--acc)}
+.gc.hot:active{background:#F2C900}
+/* barra in basso */
+nav.tabs{background:rgba(8,22,52,.94);border-top-color:var(--line);padding-top:8px}
+nav.tabs button{padding:2px 0}
+nav.tabs button svg{width:44px;height:28px;padding:3px 11px;border-radius:999px;box-sizing:border-box}
+nav.tabs button.on{color:var(--acc)}
+nav.tabs button.on svg{background:rgba(255,212,0,.16)}
+/* comandi */
+.seg{background:var(--card2);border-color:var(--line);border-radius:14px;padding:4px}
+.seg button{border-left:0;border-radius:10px;padding:12px 6px;color:var(--mut);transition:background .12s}
+.seg button.on{color:var(--ink);box-shadow:0 4px 14px -6px rgba(255,212,0,.6)}
+.seg.per5 button{padding:11px 2px}
+html.nogap .seg button+button{margin-left:2px}
+.chip{background:var(--card2);border-color:var(--line);padding:10px 15px}
+.chip.on{box-shadow:0 4px 14px -6px rgba(255,212,0,.6)}
+.btn{background:var(--card2);border-color:var(--line);border-radius:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc)}
+.btn.wide{border-radius:18px;box-shadow:0 10px 30px -10px rgba(255,212,0,.6)}
+.btn:active{transform:scale(.98)}
+.card{background:var(--card);border-radius:18px}
+.addrow input{background:var(--card2);border-radius:14px}
+.tgrid button,.bgrid button,.dgrid div{background:var(--card2);border-color:var(--line)}
+.tgrid button.on,.bgrid button.on{background:var(--acc);border-color:var(--acc)}
+.bgrid button{border-radius:14px}
+.sgrid{border-radius:18px}
+.ptw,.hlist{border-radius:16px}
+.stick{background:linear-gradient(rgba(8,22,52,0),var(--bg) 35%)}
+.toggle{border-top-color:var(--line)}
+/* partita */
+#vGame .kicker{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:50vw}
+.cpanel{background:radial-gradient(60% 55% at 50% 42%,var(--glow),rgba(255,212,0,0) 70%),linear-gradient(180deg,#0F2457,#0B1C47);border:1px solid var(--line);border-radius:24px;padding:14px}
+.cname{color:var(--mut)}
+.big{text-shadow:0 6px 28px rgba(255,212,0,.25)}
+.big.bust{text-shadow:0 6px 28px rgba(255,90,78,.3)}
+.ps{border-radius:14px;background:var(--card2)}
+.ps.cur{box-shadow:0 10px 26px -12px rgba(255,212,0,.7)}
+.slot{border-radius:14px;background:rgba(5,14,36,.45);border:1px dashed #2C4687}
+.slots .slot:nth-child(1) b:empty::before{content:"1"}
+.slots .slot:nth-child(2) b:empty::before{content:"2"}
+.slots .slot:nth-child(3) b:empty::before{content:"3"}
+.slot b:empty::before{color:#2E4A8E}
+.slot.nx{border:2px solid var(--acc);border-style:solid;background:rgba(255,212,0,.07)}
+.slot.nx b:empty::before{color:var(--acc)}
+.slot:has(b:not(:empty)){background:var(--card);border:1px solid var(--line);border-bottom:4px solid var(--acc)}
+.slot.ok{border-bottom-color:var(--ok)!important}
+.tt b{color:var(--acc)}
+.co{border-radius:10px;background:#fff;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+.co.fin{background:var(--acc)}
+.msg.w{background:rgba(255,212,0,.12);border:1px solid rgba(255,212,0,.35);border-radius:12px;padding:8px 14px}
+.gstat span{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:5px 12px}
+.gact .btn{border-radius:16px;background:var(--card)}
+.gact .btn.pri{background:var(--acc);box-shadow:0 10px 26px -12px rgba(255,212,0,.8)}
+/* finestre */
+.ov{background:rgba(4,11,30,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sum{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:22px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.toast{top:calc(64px + var(--st));border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);padding:12px 18px}
+@media (orientation:landscape) and (max-height:860px){
+  h1.hero{font-size:44px;margin-top:12px}
+  .cpanel{padding:10px 18px;border-radius:20px}
+  .gstat span{padding:3px 10px}
+  .toast{top:calc(52px + var(--st))}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .msg.w{padding:5px 10px}
+  .gstat span{padding:2px 8px}
+}
+@media (min-width:700px){
+  .ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gc.wide{grid-column:span 3}
+}
+@media (min-width:700px) and (min-height:600px){
+  .gstat span{padding:8px 16px;border-radius:16px}
+  .slot{border-radius:20px}
+  .cpanel{border-radius:30px;padding:24px}
+  #vGame .kicker{font-size:17px;padding:8px 16px}
+}
 </style>
 </head>
 <body>
 
 <!-- HOME -->
 <section class="view" id="vHome">
-  <div class="top"><span class="kicker">Allenamento</span><button class="pill" data-conn><span class="dot"></span><span data-conntxt>Granboard</span></button></div>
-  <h1 class="hero">Cosa<br> alleni<br> <em>oggi?</em></h1>
+  <div class="top"><span class="brand"><b>DARTS</b> · allenamento</span><button class="pill" data-conn><span class="dot"></span><span data-conntxt>Granboard</span></button></div>
+  <h1 class="hero">Cosa alleni <em>oggi?</em></h1>
   <div class="small" id="homeSub">Collega la board e scegli il gioco.</div>
-  <div class="list">
-    <button class="item" data-go="setup" data-mode="x01"><span class="n" style="color:var(--acc)">01</span><span><span class="nm">501</span><span class="ds">301 · 501 · 701, chiusure consigliate</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="h100"><span class="n">02</span><span><span class="nm">100 frecce</span><span class="ds">Un numero a scelta: punti e dove finiscono le frecce</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="rtc"><span class="n">03</span><span><span class="nm">Giro del mondo</span><span class="ds">Dall'1 al 20, poi il bull</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="rtws"><span class="n">04</span><span><span class="nm">Giro del mondo a punti</span><span class="ds">3 frecce per numero dall'1 al bull: singolo 1, doppio 2, triplo 3</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="b27"><span class="n">05</span><span><span class="nm">Bob's 27</span><span class="ds">Tutti i doppi, si parte da 27</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="vline"><span class="n">06</span><span><span class="nm">Linea verticale</span><span class="ds">20, bull e 3 in sequenza: quante frecce scappano a destra o a sinistra</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="one"><span class="n">07</span><span><span class="nm">Prima freccia</span><span class="ds">Una freccia, la riprendi, ricominci: allena il primo tiro della volée</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="setup" data-mode="chk"><span class="n">08</span><span><span class="nm">Chiusure</span><span class="ds">Numeri a caso da chiudere: libera, double o master out</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="item" data-go="online"><span class="n" style="color:var(--acc)">09</span><span><span class="nm">Sfida online</span><span class="ds">501 contro un compagno a casa sua, con la telecamera</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  </div>
   <div class="kpis" id="homeKpi"></div>
-  <div class="small mut" style="margin-top:14px;text-align:center;opacity:.6">Versione app 15/12 · n. 25</div>
+  <div class="gsec">Partita</div>
+  <div class="ggrid">
+    <button class="gc wide hot" data-go="setup" data-mode="x01"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><span class="gn">501</span><span class="gd">301 · 501 · 701, anche contro il bot, con le chiusure consigliate</span></button>
+    <button class="gc wide" data-go="online"><span class="gi"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg></span><span class="gn">Sfida online</span><span class="gd">501 contro un compagno, con la telecamera</span></button>
+  </div>
+  <div class="gsec">Precisione</div>
+  <div class="ggrid">
+    <button class="gc wide" data-go="setup" data-mode="h100"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><circle cx="10" cy="14" r="2.5"/><path d="M12 12l8-8M16 4h4v4"/></svg></span><span class="gn">100 frecce</span><span class="gd">Un numero a scelta: punti e dove finiscono le frecce</span></button>
+    <button class="gc" data-go="setup" data-mode="one"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9l2.5-2v10"/></svg></span><span class="gn">Prima freccia</span><span class="gd">Allena il primo tiro della volée</span></button>
+    <button class="gc" data-go="setup" data-mode="vline"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 1.5v21"/><path d="M6.5 12h-2M19.5 12h-2" opacity=".5"/></svg></span><span class="gn">Linea verticale</span><span class="gd">20, bull e 3: quante frecce scappano di lato</span></button>
+  </div>
+  <div class="gsec">Giri dei numeri</div>
+  <div class="ggrid">
+    <button class="gc" data-go="setup" data-mode="rtc"><span class="gi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><span class="gn">Giro del mondo</span><span class="gd">Dall'1 al 20, poi il bull</span></button>
+    <button class="gc" data-go="setup" data-mode="rtws"><span class="gi"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/><path d="M12 9v6M9 12h6"/></svg></span><span class="gn">Giro a punti</span><span class="gd">3 frecce per numero: singolo 1, doppio 2, triplo 3</span></button>
+  </div>
+  <div class="gsec">Doppi e chiusure</div>
+  <div class="ggrid">
+    <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
+    <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
+  </div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 26</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
