@@ -895,7 +895,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 36</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 37</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1311,7 +1311,9 @@ function onNotify(ev){
   bt.buf+=s;var k;
   while((k=bt.buf.indexOf("@"))>=0){var code=bt.buf.slice(0,k+1).trim();bt.buf=bt.buf.slice(k+1);
     // se davanti al codice c'è rimasto qualcosa (es. risposta della board ai comandi luci), tengo solo il codice vero
-    if(code&&!MAP[code]&&code!=="OUT@"&&code!=="BTN@"){var mm=code.match(/(\d{1,2}\.\d|OUT|BTN)@$/);if(mm)code=mm[0];}
+    if(code&&!MAP[code]&&code!=="OUT@"&&code!=="BTN@"){
+      if(/OUT@$/.test(code))code="OUT@";else if(/BTN@$/.test(code))code="BTN@";
+      else if(MAP[code.slice(-5)])code=code.slice(-5);else if(MAP[code.slice(-4)])code=code.slice(-4);}
     if(code)onCode(code);}
   if(bt.buf.length>32)bt.buf="";
 }
