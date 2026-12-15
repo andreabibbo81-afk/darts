@@ -777,7 +777,6 @@ html.nogap .kp>*+*{margin-top:8px}
   <div class="top"><span class="brand"><b>DARTS</b> · allenamento</span><button class="pill" data-conn><span class="dot"></span><span data-conntxt>Granboard</span></button></div>
   <h1 class="hero">Cosa alleni <em>oggi?</em></h1>
   <div class="small" id="homeSub">Collega la board e scegli il gioco.</div>
-  <div class="kpis" id="homeKpi"></div>
   <div class="gsec">Partita</div>
   <div class="ggrid">
     <button class="gc wide hot" data-go="setup" data-mode="x01"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span><span class="gn">501</span><span class="gd">301 · 501 · 701, anche contro il bot, con le chiusure consigliate</span></button>
@@ -1305,7 +1304,7 @@ function renderTimeTable(me){
 $("sTime").addEventListener("click",function(e){var b=e.target.closest("[data-tper]");if(b){sv.tper=b.dataset.tper;sv.per=sv.tper;heatK=null;svSave();var y=$("vStats").scrollTop;renderStats();$("vStats").scrollTop=y;}});
 function renderHome(){
   var me=mainPlayer(),s=statsFor(me);
-  $("homeKpi").innerHTML=s.games?[["Media 501",fmt(s.avg)],["Partite",s.games],["Chiusura",s.coPct==null?"—":fmt(s.coPct,0)+"%"]].map(function(k){return '<div><div class="kl">'+k[0]+'</div><div class="kv">'+k[1]+'</div></div>';}).join(""):"";
+  // in home niente riquadri Media 501 / Partite / Chiusura: tolti su richiesta
 }
 
 /* ================= setup ================= */
