@@ -897,7 +897,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 15/12 · n. 39</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 16/12 · n. 40</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2878,7 +2878,7 @@ async function syncNow(quietly){
     var ids={},rids={},added=0,rrev={},remote=[],loc={};
     games.forEach(function(g){ids[g.id]=1;loc[g.id]=g.rev||0;});
     var idx=await fbGetIdx(),idxCh=false;
-    if(!idx){ // prima volta con l'indice: lo costruisco leggendo tutte le partite una sola volta
+    if(!idx||!quietly){ // prima volta, o "Sincronizza ora" premuto a mano: controllo tutte le partite sul server e ricostruisco l'indice
       remote=await fbListGames();idx={};remote.forEach(function(g){idx[g.id]=g.rev||0;});idxCh=true;}
     else{for(var ik in idx){var id0=Number(ik);if(isDel(id0))continue;if(!ids[id0]||loc[id0]<(idx[ik]||0)){var gg=await fbGetGame(id0);if(gg)remote.push(gg);}}
       for(var ik2 in idx){var id2=Number(ik2);if(isDel(id2)){await fbDelGame(id2);delete idx[ik2];idxCh=true;}else{rids[id2]=1;rrev[id2]=idx[ik2]||0;}}}
@@ -2890,7 +2890,7 @@ async function syncNow(quietly){
     // 3. carico quelle che il server non ha ancora
     var up=games.filter(function(g){return !rids[g.id]||(g.rev||0)>rrev[g.id];});
     for(var k=0;k<up.length;k++){await fbPutGame(up[k]);idx[up[k].id]=up[k].rev||0;idxCh=true;}
-    if(idxCh){var idx2=await fbGetIdx()||{};for(var kk in idx2)if(!(kk in idx)&&!isDel(Number(kk)))idx[kk]=idx2[kk];await fbPutIdx(idx);} // unisco con eventuali aggiunte fatte intanto da un altro dispositivo
+    if(idxCh){var idx2=quietly?(await fbGetIdx()||{}):{};for(var kk in idx2)if(!(kk in idx)&&!isDel(Number(kk)))idx[kk]=idx2[kk];await fbPutIdx(idx);} // unisco con eventuali aggiunte fatte intanto da un altro dispositivo
     // 4. giocatori: unione dei nomi
     var rp=await fbGetPlayers(),ch=false;
     rp.forEach(function(n){renames.forEach(function(x){if(n===x[0])n=x[1];});if(players.indexOf(n)<0){players.push(n);ch=true;}});
