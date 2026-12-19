@@ -897,7 +897,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 16/12 · n. 40</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 19/12 · n. 41</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2112,13 +2112,13 @@ function showSummary(){
   if(!game)return;$("ovBoard").hidden=true;
   var g=game,ty=g.type,w=g.players[g.winner],many=g.players.length>1,head="",body="";
   if(ty==="x01"){
-    var rows=g.players.map(function(q){var s=pStats(q),hi=0,c100=0,c140=0,c180=0;
-      q.turns.forEach(function(t,i){var sc=t.bust?0:t.start-(i<q.turns.length-1?q.turns[i+1].start:q.score);hi=Math.max(hi,sc);if(sc===180)c180++;else if(sc>=140)c140++;else if(sc>=100)c100++;});
-      return '<tr><td>'+esc(q.name)+'</td><td>'+fmt(s.avg)+'</td><td>'+fmt(s.f9)+'</td><td>'+s.darts+'</td><td>'+hi+'</td><td>'+c100+'/'+c140+'/'+c180+'</td></tr>';}).join("");
+    var rows=g.players.map(function(q){var s=pStats(q),hi=0,ton=[0,0,0,0];
+      q.turns.forEach(function(t,i){var sc=t.bust?0:t.start-(i<q.turns.length-1?q.turns[i+1].start:q.score);hi=Math.max(hi,sc);var tb=tonBin(sc);if(tb>=0)ton[tb]++;});
+      return '<tr><td>'+esc(q.name)+'</td><td>'+fmt(s.avg)+'</td><td>'+fmt(s.f9)+'</td><td>'+s.darts+'</td><td>'+hi+'</td><td>'+ton.join("/")+'</td></tr>';}).join("");
     var lt=w.turns[w.turns.length-1];
     var ca=0;if(g.outRule==="double")w.turns.forEach(function(t){t.darts.forEach(function(d){if(isCoDart(d.b,"double"))ca++;});});
     head='<div class="kl">Vince</div><h3>'+esc(w.name)+'</h3><div class="small">Chiusura da '+lt.start+' in '+pStats(w).darts+' frecce'+(ca?' · '+ca+(ca===1?' freccia':' frecce')+' sul doppio':'')+'</div>';
-    body='<table><tr><th>Giocatore</th><th>Media</th><th>Prime 9</th><th>Frecce</th><th>Max</th><th>100·140·180</th></tr>'+rows+'</table>';
+    body='<table><tr><th>Giocatore</th><th>Media</th><th>Prime 9</th><th>Frecce</th><th>Max</th><th>100·120·140·180</th></tr>'+rows+'</table>';
   }
   if(ty==="h100"){
     head='<div class="kl">100 frecce sul '+tName(g.target)+(many?' · vince '+esc(w.name):'')+'</div><h3>'+w.score+' punti</h3><div class="small">Massimo possibile '+(g.target===25?200:300)+'</div>';
@@ -2194,13 +2194,17 @@ function saveGame(){
 }
 function gType(g){return g.type||"x01";}
 function mineOf(name,type){var r=[];games.forEach(function(g){if(gType(g)!==type)return;g.players.forEach(function(p){if(p.name===name)r.push([g,p]);});});return r;}
+// punteggi alti per fascia: 100 = 100–119, 120 = 120–139, 140 = 140–179, 180 (sempre ricavati dalle volée, così valgono anche per le partite già salvate)
+var TON_LAB=["100–119","120–139","140–179","180"];
+function tonBin(s){return s>=180?3:s>=140?2:s>=120?1:s>=100?0:-1;}
+function tonCell(t){var x=t.join(" / ");return x.length>15?'<b style="font-size:17px;font-weight:inherit">'+x+'</b>':x;}
 function statsFor(name,list){
-  var o={games:0,wins:0,pts:0,darts:0,f9s:0,best:null,hiCo:0,c100:0,c140:0,c180:0,coA:0,coH:0,hi:0};
+  var o={games:0,wins:0,pts:0,darts:0,f9s:0,best:null,hiCo:0,ton:[0,0,0,0],coA:0,coH:0,hi:0};
   (list||mineOf(name,"x01")).forEach(function(gp){var g=gp[0],p=gp[1];
     o.games++;if(p.won){o.wins++;if(o.best==null||p.darts<o.best)o.best=p.darts;o.hiCo=Math.max(o.hiCo,p.co);}
-    o.pts+=p.pts;o.darts+=p.darts;o.f9s+=p.f9;o.c100+=p.c100||0;o.c140+=p.c140||0;o.c180+=p.c180||0;
+    o.pts+=p.pts;o.darts+=p.darts;o.f9s+=p.f9;
     if(g.outRule==="double"){o.coA+=p.coA;if(p.won)o.coH++;}
-    p.turns.forEach(function(t){o.hi=Math.max(o.hi,t);});});
+    p.turns.forEach(function(t){o.hi=Math.max(o.hi,t);var b=tonBin(t);if(b>=0)o.ton[b]++;});});
   o.avg=o.darts?o.pts/o.darts*3:0;o.f9=o.games?o.f9s/o.games:0;o.coPct=o.coA?o.coH/o.coA*100:null;
   return o;
 }
@@ -2250,7 +2254,7 @@ function firstAim(z){if(z.bull||!z.seg)return null;var n=z.seg;
 function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
-    pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
+    pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],ton:[0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
     rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},mo:{D:[0,0],T:[0,0]},fzz:{},coV:{},
     f1:{20:{T:0,S:0,L:0,R:0,n:0},19:{T:0,S:0,L:0,R:0,n:0},O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
@@ -2274,7 +2278,7 @@ function x01Agg(legs){
         if(!aim)a.f1.O++;else{var F1=a.f1[aim.t];F1.n++;F1[aim.k]++;}
         if(aim&&t.d.length===3){var r23=t.d[1].v+t.d[2].v;if(aim.k==="L"||aim.k==="R"){a.rec.bad[0]+=r23;a.rec.bad[1]++;}else{a.rec.good[0]+=r23;a.rec.good[1]++;}}}});
     L.turns.forEach(function(t,i){
-      a.hi=Math.max(a.hi,t.sc);a.nT++;a.bins[scBin(t.sc)]++;a.sc[t.sc]=(a.sc[t.sc]||0)+1;
+      a.hi=Math.max(a.hi,t.sc);a.nT++;a.bins[scBin(t.sc)]++;var tb=tonBin(t.sc);if(tb>=0)a.ton[tb]++;a.sc[t.sc]=(a.sc[t.sc]||0)+1;
       [3,4,5].forEach(function(n){if(i<n){a.first[n][0]+=t.sc;a.first[n][1]+=t.n;}});
       [170,100].forEach(function(x){if(t.s>x){a.until[x][0]+=t.sc;a.until[x][1]+=t.n;}});
       if(i<10){a.rnd[i]=a.rnd[i]||[0,0];a.rnd[i][0]+=t.sc;a.rnd[i][1]++;}
@@ -2494,6 +2498,7 @@ function perTable(mine,out){
     ["Miglior leg (frecce)",function(a){return a.best?[a.best,a.best]:null;},-1],
     ["Miglior media leg",function(a){return a.bestAvg!=null?[fmt(a.bestAvg),a.bestAvg]:null;},1],
     ["Punteggio più alto",function(a){return a.nT?[a.hi,a.hi]:null;},1]]]);
+  secs.push(["Punteggi alti",TON_LAB.map(function(lb,i){return [lb,function(a){return a.nT?[a.ton[i],null]:null;}];})]);
   secs.push(["Media per freccia",[0,1,2].map(function(j){return [(j+1)+"ª freccia",D(function(a){var x=a.pos[j];return x[1]?[fmt(x[0]/x[1]),x[0]/x[1]]:null;}),1];})]);
   secs.push(["Tripli grandi<small style=\"text-transform:none;letter-spacing:0\"> · totale (1ª·2ª·3ª)</small>",[20,19,18,17].map(function(n){
     return ["T"+n,D(function(a){var b=a.big[n],t=b[0]+b[1]+b[2];return [t+"<small>"+b.join("·")+"</small>",t];}),1];}).concat([
@@ -2607,7 +2612,7 @@ function renderStats(){
     $("sTitle").textContent=stTxt+" · "+OUT_NAMES[sv.out]+perLabT(P);
     var s=statsFor(statSel,P.sel);
     cells=[["Media 3 frecce",fmt(s.avg)],["% tripli 20–17",bigPct(P.sel)],["Partite / vinte",s.games+" / "+s.wins],["Miglior leg",s.best?s.best+" frecce":"—"],
-      sv.out==="double"?["% chiusura",s.coPct==null?"—":fmt(s.coPct,0)+'% <span style="font-size:14px;color:var(--mut)">'+s.coH+' su '+s.coA+' frecce</span>']:["Frecce per leg",s.games?fmt(s.darts/s.games):"—"],["Chiusura più alta",s.hiCo||"—"],["Turno più alto",s.hi||"—"],["100+ / 140+ / 180",s.c100+" / "+s.c140+" / "+s.c180]];
+      sv.out==="double"?["% chiusura",s.coPct==null?"—":fmt(s.coPct,0)+'% <span style="font-size:14px;color:var(--mut)">'+s.coH+' su '+s.coA+' frecce</span>']:["Frecce per leg",s.games?fmt(s.darts/s.games):"—"],["Chiusura più alta",s.hiCo||"—"],["Turno più alto",s.hi||"—"],["100 / 120 / 140 / 180",tonCell(s.ton)]];
     var vb={};mine.forEach(function(gp){gp[0].players.forEach(function(q){var l=botLevel(q.name);if(l){vb[l]=vb[l]||[0,0];vb[l][1]++;if(gp[1].won)vb[l][0]++;}});});
     var lv=Object.keys(vb).sort(function(a,b){return a-b;});
     if(mine.length)extra='<div class="sect">Confronto tra periodi</div>'+perTable(mine,sv.out)+heatSection(mine);
@@ -2758,7 +2763,7 @@ function coachReport(){
   ["single","double","master"].forEach(function(o){
     block("501 · "+OUT_NAMES[o],"x01",function(L){var a=x01Agg(L.map(function(gp){return legOf(gp[0],gp[1]);}));
       var s="leg "+a.legs+(a.legs>1?" (vinti "+a.won+")":"")+", media "+F(a.darts?a.pts/a.darts*3:0)+", prime 9 "+F(a.first[3][1]?a.first[3][0]/a.first[3][1]*3:0)+
-        ", fino a 100 "+F(a.until[100][1]?a.until[100][0]/a.until[100][1]*3:0)+", volée <30 "+pct(a.bins[0]+a.bins[1],a.nT)+", 100+ "+(a.bins[5]+a.bins[6]+a.bins[7]+a.bins[8]);
+        ", fino a 100 "+F(a.until[100][1]?a.until[100][0]/a.until[100][1]*3:0)+", volée <30 "+pct(a.bins[0]+a.bins[1],a.nT)+", 100/120/140/180 "+a.ton.join("/");
       if(a.pos[0][1])s+=", freccia 1/2/3 "+F(a.pos[0][0]/a.pos[0][1])+"/"+F(a.pos[1][1]?a.pos[1][0]/a.pos[1][1]:0)+"/"+F(a.pos[2][1]?a.pos[2][0]/a.pos[2][1]:0);
       if(a.best)s+=", miglior leg "+a.best+" frecce";if(a.coA)s+=", % doppi "+pct(a.coH,a.coA)+" ("+a.coH+"/"+a.coA+")";
       if(a.rem[5][1])s+=", rimanente dopo 9/12/15 frecce "+F(a.rem[3][0]/a.rem[3][1],0)+"/"+F(a.rem[4][0]/a.rem[4][1],0)+"/"+F(a.rem[5][0]/a.rem[5][1],0);
