@@ -897,7 +897,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 19/12 · n. 41</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 19/12 · n. 42</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -2216,8 +2216,8 @@ if(sv.per==="a")sv.per=sv.tper||"d";
 function svSave(){store("gb_statview",sv);}
 function oppKind(g,p){if(g.players.length<2)return "solo";return g.players.some(function(q){return q!==p&&botLevel(q.name);})?"bot":"amici";}
 function tgLab(z){if(z==="BULL")return "25";if(z==="DBULL")return "Bull";var m=/^([SDT])(\d+)/.exec(z||"");return m?m[1]+m[2]:null;}
-function scBin(s){return s<=0?0:s<30?1:s<=45?2:s<=60?3:s<=85?4:s<=100?5:s<=120?6:s<180?7:8;}
-var BINS=["0","1–29","30–45","46–60","61–85","86–100","101–120","121–179","180"];
+function scBin(s){return s<=0?0:s<30?1:s<=45?2:s<=60?3:s<=85?4:s<100?5:s<120?6:s<140?7:s<180?8:9;}
+var BINS=["0","1–29","30–45","46–60","61–85","86–99","100–119","120–139","140–179","180"];
 // numero del leg nella giornata (1° leg del giorno, 2°, …) per vedere se cali con la stanchezza
 var seqCache={n:-1,m:{}};
 function legSeq(g,name){
@@ -2254,7 +2254,7 @@ function firstAim(z){if(z.bull||!z.seg)return null;var n=z.seg;
 function x01Agg(legs){
   var a={legs:legs.length,darts:0,pts:0,won:0,best:null,bestAvg:null,hi:0,coSum:0,coN:0,coHi:0,coH:0,coA:0,chk:{},
     first:{3:[0,0],4:[0,0],5:[0,0]},until:{170:[0,0],100:[0,0]},rnd:[],opp:{solo:[0,0],bot:[0,0],amici:[0,0]},
-    pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0],ton:[0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
+    pos:[[0,0],[0,0],[0,0]],big:{20:[0,0,0],19:[0,0,0],18:[0,0,0],17:[0,0,0]},bins:[0,0,0,0,0,0,0,0,0,0],ton:[0,0,0,0],nT:0,sc:{},tg:{},det:0,detD:0,
     rem:{3:[0,0],4:[0,0],5:[0,0]},dist:[0,0,0,0,0,0],dx:{},dxN:0,coD:[0,0,0],fin:{100:[0,0],60:[0,0]},fz:{T:0,D:0,S:0,B:0},mo:{D:[0,0],T:[0,0]},fzz:{},coV:{},
     f1:{20:{T:0,S:0,L:0,R:0,n:0},19:{T:0,S:0,L:0,R:0,n:0},O:0,n:0},rec:{bad:[0,0],good:[0,0]},seq:[],bustT:0,bustN:0};
   legs.forEach(function(L){
