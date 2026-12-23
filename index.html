@@ -898,7 +898,7 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 23/12 · n. 44</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 23/12 · n. 45</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -1386,7 +1386,7 @@ var MAX_GAP=60;
 function playSecs(g){var dt=g.dt;if(!dt||!dt.length)return null;var prev=g.t0||g.id,t=0;
   dt.forEach(function(x){var d=(x-prev)/1000;if(d>0)t+=Math.min(d,MAX_GAP);prev=x;});return Math.round(t);}
 // partite salvate prima di questa modifica (senza ora delle frecce): inizio → salvataggio, al massimo 20 secondi a freccia
-function gameSecs(g){if(g.sec!=null)return g.sec;var t=(new Date(g.date).getTime()-g.id)/1000,d=0;(g.players||[]).forEach(function(q){d+=q.darts||0;});
+function gameSecs(g){if(g.sec!=null)return g.sec;var t=(new Date(g.date).getTime()-g.id)/1000,d=0;(g.players||[]).forEach(function(q){d+=savedX01(q).thrown||0;});
   if(!isFinite(t)||t<0)t=0;if(d)t=Math.min(t,d*20);return t;}
 function durTxt(sec){var m=Math.round(sec/60);if(m<60)return m+" min";var h=Math.floor(m/60);m=m%60;return h+" h"+(m?" "+m+" min":"");}
 // il giocatore "di casa": quello con più partite salvate (non per forza il primo della lista)
@@ -1398,7 +1398,7 @@ function renderTimeTable(me){
   games.forEach(function(g){if(!(g.players||[]).some(function(q){return q.name===me;}))return;
     var d=new Date(g.date),pk=perKey(d,per),G=groups[pk.k];
     if(!G){G=groups[pk.k]={h:pk.h,a:{t:0,f:0,n:0,days:{},by:{}}};order.push(pk.k);}
-    var a=G.a,t=gameSecs(g),k=gType(g),dm=0;(g.players||[]).forEach(function(q){if(q.name===me)dm+=q.darts||0;});
+    var a=G.a,t=gameSecs(g),k=gType(g),dm=0;(g.players||[]).forEach(function(q){if(q.name===me)dm+=savedX01(q).thrown||0;});
     a.t+=t;a.f+=dm;a.n++;a.days[d.toDateString()]=1;a.by[k]=a.by[k]||[0,0,0];a.by[k][0]+=t;a.by[k][1]+=dm;a.by[k][2]++;if(modes.indexOf(k)<0)modes.push(k);});
   order.sort().reverse();
   var P=[["d","Giorno"],["w","Settimana"],["m","Mese"],["y","Anno"]];
@@ -1742,7 +1742,7 @@ function undo(){
 function todayAvg(p,s){
   var day=new Date().toDateString(),pts=s.pts,d=s.darts;
   games.forEach(function(g){if(gType(g)!=="x01"||g.id===game.savedId||g.start!==game.start||g.outRule!==game.outRule||new Date(g.date).toDateString()!==day)return;
-    g.players.forEach(function(q){if(q.name===p.name){pts+=q.pts;d+=q.darts;}});});
+    g.players.forEach(function(q){if(q.name===p.name){pts+=q.pts;d+=savedX01(q).darts;}});});
   return d?pts/d*3:0;
 }
 // 100 frecce: confronto con il tuo migliore sullo stesso numero (come My Darts Training)
@@ -1775,9 +1775,18 @@ function h100Cmp(p,g){
   return '<div style="width:100%"><div class="small" style="text-align:center;margin-bottom:6px">AVG 501 <b style="color:var(--txt);font-size:18px">'+fmt(av)+'</b>'+(ab!=null?' · migliore '+fmt(ab):'')+'</div><table class="h1c"><tr class="hd"><th></th>'+cols.map(function(c){return '<td>'+c[0]+'</td>';}).join("")+'</tr>'+
     row("Adesso",now,"now")+row("Migliore",best,"best")+'</table></div>';
 }
+// volée sballata = 3 frecce (0 punti), anche se si sballa con la 1ª o la 2ª: vale per media, prime 9 e frecce per chiudere
+function tDarts(t){return t.bust?3:t.darts.length;}
+// partite 501 salvate: frecce e prime 9 ricalcolate dal dettaglio delle volée, così la regola vale anche per quelle vecchie
+function savedX01(q){
+  if(!q.tt)return {darts:q.darts,f9:q.f9,thrown:q.darts};
+  var d=0,th=0,f=0,fd=0;
+  q.tt.forEach(function(t,i){var n=t.x?3:t.z.length;d+=n;th+=t.z.length;if(i<3){fd+=n;if(!t.x)t.v.forEach(function(v){f+=v||0;});}});
+  return {darts:d,f9:fd?f/fd*3:0,thrown:th};
+}
 function pStats(p){
   var pts=game.start-p.score,d=0,first=0,fd=0;
-  p.turns.forEach(function(t,i){d+=t.darts.length;if(i<3){fd+=t.darts.length;first+=t.bust?0:(t.start-(i<p.turns.length-1?p.turns[i+1].start:p.score));}});
+  p.turns.forEach(function(t,i){var n=tDarts(t);d+=n;if(i<3){fd+=n;first+=t.bust?0:(t.start-(i<p.turns.length-1?p.turns[i+1].start:p.score));}});
   return {pts:pts,darts:d,avg:d?pts/d*3:0,f9:fd?first/fd*3:0};
 }
 function rawPts(cnt){var r=0;for(var z in cnt)if(z!=="MISS")r+=cnt[z]*val(zone(z));return r;} // punti reali (come nel 501) di tutte le frecce, qualunque numero colpiscano
@@ -2269,9 +2278,9 @@ function tonBin(s){return s>=180?3:s>=140?2:s>=120?1:s>=100?0:-1;}
 function tonCell(t){var x=t.join(" / ");return x.length>15?'<b style="font-size:17px;font-weight:inherit">'+x+'</b>':x;}
 function statsFor(name,list){
   var o={games:0,wins:0,pts:0,darts:0,f9s:0,best:null,hiCo:0,ton:[0,0,0,0],coA:0,coH:0,hi:0};
-  (list||mineOf(name,"x01")).forEach(function(gp){var g=gp[0],p=gp[1];
-    o.games++;if(p.won){o.wins++;if(o.best==null||p.darts<o.best)o.best=p.darts;o.hiCo=Math.max(o.hiCo,p.co);}
-    o.pts+=p.pts;o.darts+=p.darts;o.f9s+=p.f9;
+  (list||mineOf(name,"x01")).forEach(function(gp){var g=gp[0],p=gp[1],sx=savedX01(p);
+    o.games++;if(p.won){o.wins++;if(o.best==null||sx.darts<o.best)o.best=sx.darts;o.hiCo=Math.max(o.hiCo,p.co);}
+    o.pts+=p.pts;o.darts+=sx.darts;o.f9s+=sx.f9;
     if(g.outRule==="double"){o.coA+=p.coA;if(p.won)o.coH++;}
     p.turns.forEach(function(t){o.hi=Math.max(o.hi,t);var b=tonBin(t);if(b>=0)o.ton[b]++;});});
   o.avg=o.darts?o.pts/o.darts*3:0;o.f9=o.games?o.f9s/o.games:0;o.coPct=o.coA?o.coH/o.coA*100:null;
@@ -2305,7 +2314,7 @@ function legOf(g,p){
         if(dbl&&isCoDart(b,"double")){var key=b===50?"BULL":"D"+b/2,hit=!t.x&&b-v===0;L.coA++;if(hit)L.coH++;
           L.chk[key]=L.chk[key]||[0,0];L.chk[key][1]++;if(hit)L.chk[key][0]++;}
         b-=v;});
-      L.turns.push({s:t.s,sc:t.x?0:sum,n:t.z.length,d:ds,bx:t.x?1:0});});
+      L.turns.push({s:t.s,sc:t.x?0:sum,n:t.x?3:t.z.length,d:ds,bx:t.x?1:0});});
   }else{
     var s=g.start,tn=p.turns||[];
     tn.forEach(function(sc,k){var n=k<tn.length-1?3:Math.max(1,Math.min(3,p.darts-3*(tn.length-1)));L.turns.push({s:s,sc:sc,n:n});s-=sc;});
@@ -2331,13 +2340,13 @@ function x01Agg(legs){
     if(L.won){a.won++;if(a.best==null||L.darts<a.best)a.best=L.darts;a.coSum+=L.co;a.coN++;a.coHi=Math.max(a.coHi,L.co);}
     if(L.darts){var la=L.pts/L.darts*3;if(a.bestAvg==null||la>a.bestAvg)a.bestAvg=la;}
     a.coH+=L.coH;a.coA+=L.coA;for(var k in L.chk){a.chk[k]=a.chk[k]||[0,0];a.chk[k][0]+=L.chk[k][0];a.chk[k][1]+=L.chk[k][1];}
-    if(L.det){a.det++;a.detD+=L.darts;}
+    if(L.det){a.det++;L.turns.forEach(function(t){a.detD+=t.d.length;});} // frecce davvero tirate
     var tn=L.turns;[3,4,5].forEach(function(r){if(tn.length){a.rem[r][0]+=tn[r]?tn[r].s:(L.won?0:Math.max(0,tn[tn.length-1].s-tn[tn.length-1].sc));a.rem[r][1]++;}});
     if(L.won){var db=L.darts;a.dist[db<=18?0:db<=21?1:db<=24?2:db<=30?3:db<=36?4:5]++;var dk=Math.max(9,Math.min(60,db));a.dx[dk]=(a.dx[dk]||0)+1;a.dxN++;}
     var si=Math.min(L.seq,5)-1;a.seq[si]=a.seq[si]||[0,0];a.seq[si][0]+=L.pts;a.seq[si][1]+=L.darts;
     if(L.det&&L.won&&tn.length){var lt=tn[tn.length-1],ld=lt.d[lt.d.length-1];if(lt.d.length<=3)a.coD[lt.d.length-1]++;
       if(ld){var lb2=tgLab(ld.z);if(lb2==="25")lb2="Bull 25";if(lb2)a.fzz[lb2]=(a.fzz[lb2]||0)+1;a.coV[lt.s]=(a.coV[lt.s]||0)+1;var lz=zone(ld.z);if(lz.trp)a.fz.T++;else if(lz.dbl)a.fz.D++;else a.fz.S++;}
-      [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
+      [100,60].forEach(function(x){var k=-1,c=0;tn.forEach(function(t){t.d.forEach(function(d){c++;if(k<0&&d.b<=x)k=c;});if(t.bx)c+=3-t.d.length;});if(k>0){a.fin[x][0]+=c-k+1;a.fin[x][1]++;}});}
     // tentativi di chiusura (double/master out): ogni freccia tirata quando il rimanente si chiude con un doppio (pari fino a 40 o 50) o, nel master, con un triplo (multiplo di 3 fino a 60)
     if(L.det&&L.out!=="single")tn.forEach(function(t){(t.d||[]).forEach(function(d){var b=d.b,dOk=b===50||(b<=40&&b%2===0&&b>1),tOk=L.out==="master"&&b%3===0&&b<=60;
       if(!dOk&&!tOk)return;var zz=zone(d.z),ty=dOk&&tOk?(!zz.bull&&zz.seg===b/3?"T":"D"):dOk?"D":"T";
@@ -2687,7 +2696,7 @@ function renderStats(){
     if(mine.length)extra='<div class="sect">Confronto tra periodi</div>'+perTable(mine,sv.out)+heatSection(mine);
     if(lv.length)extra+='<div class="sect">Contro il bot · vinte su giocate</div><div class="dgrid">'+lv.map(function(l){return '<div><b>Liv. '+l+'</b><span>'+vb[l][0]+' su '+vb[l][1]+'</span></div>';}).join("")+'</div>';
     list=mine.slice(-15).reverse().map(function(gp){var g=gp[0],p=gp[1];var vs=g.players.filter(function(x){return x.name!==statSel;}).map(function(x){return x.name;}).join(", ");
-      return '<div class="g"><span>'+dd(g)+' · '+g.start+(vs?' vs '+esc(vs):' solo')+(p.won?' · <b style="color:var(--ok)">vinta</b>':'')+'</span><span>media <b>'+fmt(p.darts?p.pts/p.darts*3:0)+'</b> · '+p.darts+' fr.</span></div>';}).join("");
+      return '<div class="g"><span>'+dd(g)+' · '+g.start+(vs?' vs '+esc(vs):' solo')+(p.won?' · <b style="color:var(--ok)">vinta</b>':'')+'</span><span>media <b>'+fmt(savedX01(p).darts?p.pts/savedX01(p).darts*3:0)+'</b> · '+savedX01(p).darts+' fr.</span></div>';}).join("");
   }
   if(statMode==="h100"){
     var tg=[];mine.forEach(function(gp){if(tg.indexOf(gp[0].target)<0)tg.push(gp[0].target);});tg.sort(function(a,b){return a-b;});
