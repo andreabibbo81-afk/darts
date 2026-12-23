@@ -894,10 +894,11 @@ button,a,[role=button],.btn{touch-action:manipulation}
   </div>
   <div class="gsec">Doppi e chiusure</div>
   <div class="ggrid">
+    <button class="gc wide" data-go="setup" data-mode="dbl"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5v-3" stroke-width="3.4"/></svg></span><span class="gn">Allena i doppi</span><span class="gd">Giro sempre completo, senza eliminazione: quanti ne prendi e dove sbagli</span></button>
     <button class="gc" data-go="setup" data-mode="b27"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="7"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></svg></span><span class="gn">Bob's 27</span><span class="gd">Tutti i doppi, si parte da 27</span></button>
     <button class="gc" data-go="setup" data-mode="chk"><span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6"/></svg></span><span class="gn">Chiusure</span><span class="gd">Numeri a caso da chiudere: libera, doppio o master</span></button>
   </div>
-  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 19/12 · n. 43</div>
+  <div class="small mut" style="margin-top:22px;text-align:center;opacity:.6">Versione app 23/12 · n. 44</div>
   <div class="grow"></div>
   <nav class="tabs"></nav>
 </section>
@@ -927,6 +928,10 @@ button,a,[role=button],.btn{touch-action:manipulation}
     <div class="sect">Frecce per ogni numero</div><div class="seg" data-opt="chkD"><button data-v="3">3</button><button data-v="6">6</button><button data-v="9">9</button></div>
     <div class="sect">Numeri per sessione</div><div class="seg" data-opt="chkN"><button data-v="10">10</button><button data-v="20">20</button></div>
     <div class="small" style="margin-top:8px">Ogni numero si gioca come la fine di un 501: se sballi torni al punteggio di inizio volée. Sopra il numero vedi la chiusura consigliata. Chiuso il numero, o finite le frecce, si passa al successivo.</div></div>
+  <div id="optDbl"><div class="sect">Quali doppi</div><div class="seg" data-opt="dbSet"><button data-v="all">Tutti</button><button data-v="co">Chiusura</button><button data-v="weak">Deboli</button><button data-v="one">Uno solo</button></div>
+    <div class="tgrid" id="dGrid" style="margin-top:10px"></div>
+    <div class="sect">Frecce per ogni doppio</div><div class="seg" data-opt="dbN"><button data-v="3">3</button><button data-v="6">6</button><button data-v="9">9</button><button data-v="15">15</button><button data-v="30">30</button></div>
+    <div class="small" id="dblTxt" style="margin-top:8px"></div></div>
   <div id="optB27" class="small" style="margin-top:14px">Si parte da 27 punti. Tre frecce su ogni doppio, da D1 a D20 e poi il bull. Ogni doppio preso aggiunge il suo valore (D1 = 2, D20 = 40, bull = 50); se in una volée non ne prendi nessuno, il valore si toglie. Sotto zero la partita finisce.</div>
   <div id="optBot"><div class="sect">Gioca contro il bot · livello e media a 3 freccette</div><div class="bgrid" id="bGrid"></div></div>
   <div class="sect">Giocatori · tocca in ordine di tiro (max 4)</div>
@@ -1085,7 +1090,7 @@ var ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var settings=Object.assign({code:"",vol:85,fatBull:false,voice:false,vibe:true,full:true,ledOff:true},load("gb_settings",{}));
-var setup=Object.assign({bot:0,mode:"x01",h100t:20,vlR:10,oneN:30,chkOut:"master",chkR:"41-80",chkD:6,chkN:10,start:501,inRule:"open",outRule:"double",players:["Io"]},load("gb_setup",{}));
+var setup=Object.assign({bot:0,mode:"x01",h100t:20,vlR:10,oneN:30,dbSet:"all",dbN:3,dbT:20,chkOut:"master",chkR:"41-80",chkD:6,chkN:10,start:501,inRule:"open",outRule:"double",players:["Io"]},load("gb_setup",{}));
 var players=load("gb_players",["Io"]);
 var games=load("gb_games",[]);
 function saveSettings(){store("gb_settings",settings);}
@@ -1400,7 +1405,7 @@ function renderTimeTable(me){
   var h='<div class="sect">Allenamento · tempo e frecce</div><div class="chips" id="sTper">'+P.map(function(x){return '<button class="chip'+(x[0]===per?" on":"")+'" data-tper="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';
   if(!order.length){$("sTime").innerHTML=h+'<div class="small">Ancora nessuna partita.</div>';return;}
   var cols=order.slice(0,12).map(function(k){return groups[k];});
-  var ALL=["x01","h100","rtc","rtws","b27","vline","one","chk"];modes.sort(function(a,b){return ALL.indexOf(a)-ALL.indexOf(b);});
+  var ALL=["x01","h100","rtc","rtws","dbl","b27","vline","one","chk"];modes.sort(function(a,b){return ALL.indexOf(a)-ALL.indexOf(b);});
   var gen=[["Tempo",function(a){return [durTxt(a.t),a.t];},1],["Frecce",function(a){return [a.f.toLocaleString("it-IT"),a.f];},1],["Partite",function(a){return [a.n,a.n];},1]];
   if(per!=="d")gen.push(["Giorni",function(a){var n=Object.keys(a.days).length;return [n,n];},1],["Media al giorno",function(a){var n=Object.keys(a.days).length;return n?[durTxt(a.t/n),a.t/n]:null;},1]);
   var secs=[["Totale",gen],
@@ -1420,7 +1425,7 @@ function renderSetup(){
   var m=setup.mode||"x01";
   $("setupTitle").innerHTML="Nuova partita<br><span style='color:var(--acc)'>"+esc(MODE_NAMES[m])+"</span>";
   $("optX01").hidden=m!=="x01";$("optBot").hidden=m!=="x01";$("optRtws").hidden=m!=="rtws";
-  $("bGrid").innerHTML='<button class="none'+(setup.bot?"":" on")+'" data-bot="0">Nessun bot</button>'+BOT_LV.map(function(l,i){return '<button data-bot="'+(i+1)+'" class="'+(setup.bot===i+1?"on":"")+'"><b>Liv. '+(i+1)+'</b><span>media '+l[0]+'</span><i>'+l[2]+'</i></button>';}).join("");$("optH100").hidden=m!=="h100"&&m!=="one";$("h100Txt").hidden=m!=="h100";$("optVl").hidden=m!=="vline";$("optOne").hidden=m!=="one";$("optChk").hidden=m!=="chk";$("optRtc").hidden=m!=="rtc";$("optB27").hidden=m!=="b27";
+  $("bGrid").innerHTML='<button class="none'+(setup.bot?"":" on")+'" data-bot="0">Nessun bot</button>'+BOT_LV.map(function(l,i){return '<button data-bot="'+(i+1)+'" class="'+(setup.bot===i+1?"on":"")+'"><b>Liv. '+(i+1)+'</b><span>media '+l[0]+'</span><i>'+l[2]+'</i></button>';}).join("");$("optH100").hidden=m!=="h100"&&m!=="one";$("h100Txt").hidden=m!=="h100";$("optVl").hidden=m!=="vline";$("optOne").hidden=m!=="one";$("optChk").hidden=m!=="chk";$("optRtc").hidden=m!=="rtc";$("optB27").hidden=m!=="b27";$("optDbl").hidden=m!=="dbl";if(m==="dbl")renderDblSetup();
   $("tGrid").innerHTML=RTC.map(function(n){return '<button data-t="'+n+'" class="'+(n===setup.h100t?"on":"")+(n===25?" bl":"")+'">'+tName(n)+'</button>';}).join("");
   document.querySelectorAll("#vSetup .seg").forEach(function(sg){var o=sg.dataset.opt;sg.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",String(setup[o])===b.dataset.v);});});
   setup.players=setup.players.filter(function(p){return players.indexOf(p)>=0;});
@@ -1431,10 +1436,14 @@ function renderSetup(){
 $("vSetup").addEventListener("click",function(e){
   var bb=e.target.closest("[data-bot]");
   if(bb){setup.bot=+bb.dataset.bot;store("gb_setup",setup);renderSetup();return;}
+  var db=e.target.closest("[data-dt]");
+  if(db){setup.dbT=+db.dataset.dt;store("gb_setup",setup);renderSetup();return;}
   var tb=e.target.closest("[data-t]");
   if(tb){setup.h100t=+tb.dataset.t;store("gb_setup",setup);renderSetup();return;}
   var sb=e.target.closest(".seg button");
-  if(sb){var o=sb.parentNode.dataset.opt,v=sb.dataset.v;setup[o]=/^(start|vlR|oneN|chkD|chkN)$/.test(o)?+v:v;store("gb_setup",setup);renderSetup();return;}
+  if(sb){var o=sb.parentNode.dataset.opt,v=sb.dataset.v;
+    if(o==="dbSet"&&v!==setup.dbSet){if(v==="one")setup.dbN=30;else if(setup.dbSet==="one")setup.dbN=3;} // un doppio solo: serie lunga; più doppi: si riparte da 3
+    setup[o]=/^(start|vlR|oneN|chkD|chkN|dbN)$/.test(o)?+v:v;store("gb_setup",setup);renderSetup();return;}
   var d=e.target.closest("[data-del]");
   if(d){e.stopPropagation();var nm=d.dataset.del;players=players.filter(function(x){return x!==nm;});store("gb_players",players);renderSetup();return;}
   var ch=e.target.closest("[data-p]");
@@ -1457,7 +1466,7 @@ function goFull(){ // nasconde la barra di Chrome durante la partita (serve un t
 }
 
 /* ================= partite ================= */
-var MODE_NAMES={x01:"501",h100:"100 frecce",rtc:"Giro del mondo",rtws:"Giro del mondo a punti",b27:"Bob's 27",vline:"Linea verticale",one:"Prima freccia",chk:"Chiusure"};
+var MODE_NAMES={x01:"501",h100:"100 frecce",rtc:"Giro del mondo",rtws:"Giro del mondo a punti",dbl:"Allena i doppi",b27:"Bob's 27",vline:"Linea verticale",one:"Prima freccia",chk:"Chiusure"};
 var VL=[20,25,3]; // linea verticale: 20, bull, 3
 var CHK_R={"2-40":[2,40],"41-80":[41,80],"81-120":[81,120],"121-170":[121,170]};
 var CHK_OUT={single:"chiusura libera",double:"double out",master:"master out"};
@@ -1473,19 +1482,56 @@ var RTC=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
 var B27=RTC;
 function tName(n){return n===25?"Bull":String(n);}
 function dName(n){return n===25?"Bull":"D"+n;}
+/* ---- allena i doppi: 3 frecce per doppio, giro dopo giro, senza eliminazione ---- */
+var DB_CO=[20,18,16,12,10,8,4,2],DB_NAMES={all:"tutti",co:"da chiusura",weak:"i più deboli",one:"uno solo"};
+function dblHit(z,n){return n===25?z==="DBULL":z==="D"+n;}
+// dove è finita la freccia: H = doppio preso, S = stesso numero ma non il doppio (sul bull: il 25), O = altro numero, M = fuori dal bersaglio
+function dblCat(z,n){if(z==="MISS")return "M";if(dblHit(z,n))return "H";return zone(z).seg===n?"S":"O";}
+function dblAdd(o,per){for(var k in per){var a=o[k]=o[k]||{n:0,H:0,S:0,O:0,M:0};for(var z in per[k]){var c=per[k][z];a.n+=c;a[dblCat(z,+k)]+=c;}}return o;}
+// storico per doppio: questo allenamento + Bob's 27
+function dblHist(name){var o={};
+  mineOf(name,"dbl").forEach(function(gp){dblAdd(o,gp[1].per||{});});
+  mineOf(name,"b27").forEach(function(gp){var p=gp[1];for(var i=0;i<p.reached&&i<B27.length;i++){var a=o[B27[i]]=o[B27[i]]||{n:0,H:0,S:0,O:0,M:0};a.n+=3;a.H+=(p.per||[])[i]||0;}});
+  return o;}
+// i 5 con la % più bassa; con poche frecce la % si avvicina alla tua media, così un doppio provato una volta sola non conta troppo
+function dblWeak(name){var h=dblHist(name),n=0,H=0;for(var k in h){n+=h[k].n;H+=h[k].H;}
+  if(!n)return null;var m=H/n,pref=DB_CO.concat(B27.filter(function(x){return DB_CO.indexOf(x)<0;}));
+  function sc(x){var a=h[x]||{n:0,H:0};return (a.H+m*9)/(a.n+9);}
+  return pref.slice().sort(function(a,b){return sc(a)-sc(b)||pref.indexOf(a)-pref.indexOf(b);}).slice(0,5).map(function(x){return [x,h[x]||{n:0,H:0}];});}
+function dblTargets(){
+  if(setup.dbSet==="one")return [setup.dbT];
+  if(setup.dbSet==="co")return DB_CO.slice();
+  if(setup.dbSet==="weak"){var w=dblWeak(setup.players[0]);return w?w.map(function(x){return x[0];}):DB_CO.slice(0,5);}
+  return B27.slice();}
+function renderDblSetup(){
+  var st=setup.dbSet,tg=dblTargets(),w=st==="weak"?dblWeak(setup.players[0]):null,g=setup.dbN/3;
+  $("dGrid").hidden=st!=="one";
+  $("dGrid").innerHTML=B27.map(function(n){return '<button data-dt="'+n+'" class="'+(n===setup.dbT?"on":"")+(n===25?" bl":"")+'">'+dName(n)+'</button>';}).join("");
+  var a=st==="all"?"Da D1 a D20 e poi il bull (50).":st==="co"?"I doppi più usati per chiudere: "+tg.map(dName).join(", ")+".":
+    st==="one"?"Sempre lo stesso doppio.":
+    w?"I 5 dove prendi meno, da questo allenamento e da Bob's 27: "+w.map(function(x){return dName(x[0])+" ("+(x[1].n?x[1].H+" su "+x[1].n:"mai provato")+")";}).join(", ")+".":
+    "Non ci sono ancora dati sui tuoi doppi: per ora "+tg.map(dName).join(", ")+".";
+  $("dblTxt").innerHTML=esc(a)+' Tre frecce per volta'+(st==="one"?'':g>1?', '+g+' giri':', un giro')+': <b style="color:var(--txt)">'+tg.length*setup.dbN+' frecce in tutto</b>. Conta solo il doppio; se sbagli non perdi punti e arrivi sempre alla fine.';
+}
+function dblTable(o,keys){ // tabella: doppio, presi, %, dove finiscono le altre
+  return '<table><tr><th>Doppio</th><th>Presi</th><th>%</th><th>Singolo</th><th>Altro n.</th><th>Fuori</th></tr>'+keys.filter(function(k){return o[k];}).map(function(k){var a=o[k];
+    return '<tr><td><b>'+dName(+k)+'</b></td><td style="white-space:nowrap">'+a.H+'/'+a.n+'</td><td><b>'+pct(a.H,a.n)+'</b></td><td>'+pct(a.S,a.n)+'</td><td>'+pct(a.O,a.n)+'</td><td>'+pct(a.M,a.n)+'</td></tr>';}).join("")+'</table>';
+}
+var DB_NOTE='<div class="small">Singolo = stesso numero ma non il doppio (sul bull il 25). Fuori = freccia oltre il doppio, o non registrata.</div>';
 var game=null,undoStack=[],quiet=false;
 function newTurn(p){var t={start:p.score,opened:p.opened,darts:[],bust:false};if(p.rem!=null){t.start=p.rem;t.u0=p.used;t.size=Math.min(3,game.chk.d-p.used);}return t;}
 function newGame(names){
   buildSegs();
   var m=setup.mode||"x01";
   var chk=m==="chk"?{out:setup.chkOut,r:setup.chkR,d:setup.chkD,n:setup.chkN}:null,nums=chk?chkNums(chk):null;
-  game={id:Date.now(),type:m,start:setup.start,inRule:setup.inRule,outRule:setup.outRule,fatBull:settings.fatBull,target:setup.h100t,vlR:setup.vlR,oneN:setup.oneN,chk:chk,nums:nums,
+  game={id:Date.now(),type:m,start:setup.start,inRule:setup.inRule,outRule:setup.outRule,fatBull:settings.fatBull,target:setup.h100t,vlR:setup.vlR,oneN:setup.oneN,chk:chk,nums:nums,db:m==="dbl"?{set:setup.dbSet,t:dblTargets(),r:setup.dbN/3}:null,
     players:names.map(function(n){var p={name:n,turns:[],done:false,bot:botLevel(n)};
       if(m==="x01"){p.score=setup.start;p.opened=setup.inRule==="open";}
       if(m==="h100"){p.score=0;p.n=0;p.cnt={};}
       if(m==="rtc"){p.idx=0;p.n=0;p.hits=0;p.per=[];}
       if(m==="rtws"){p.score=0;p.n=0;p.idx=0;p.cnt={};p.per=[];}
       if(m==="b27"){p.score=27;p.idx=0;p.n=0;p.hits=0;p.per=[];p.out=false;}
+      if(m==="dbl"){p.score=0;p.idx=0;p.n=0;p.vol=0;p.per={};}
       if(m==="vline"){p.score=0;p.idx=0;p.n=0;p.on=0;p.L=0;p.R=0;p.miss=0;p.per={};p.cnt={};}
       if(m==="one"){p.score=0;p.n=0;p.hits=0;p.T=0;p.cnt={};}
       if(m==="chk"){p.score=0;p.n=0;p.ok=0;p.qi=0;p.rem=nums[0];p.used=0;p.res=[];}
@@ -1588,6 +1634,14 @@ function dartOther(z){
     if(t.darts.length===3)endVolley();
     return;
   }
+  if(g.type==="dbl"){
+    num=dblNow(p);hit=dblHit(z,num);var dk=String(num);
+    p.per[dk]=p.per[dk]||{};p.per[dk][z]=(p.per[dk][z]||0)+1;if(hit)p.score++;
+    t.darts.push({z:z,v:hit?1:0,hit:hit,tg:num});
+    if(!fxHit(zi))play(hit?"coin":z==="MISS"?"out":"single");
+    if(t.darts.length===3)endVolley();
+    return;
+  }
   if(g.type==="one"){
     num=g.target;hit=z!=="MISS"&&zi.seg===num;v=z==="MISS"?0:val(zi);
     p.cnt[z]=(p.cnt[z]||0)+1;p.score+=v;if(hit){p.hits++;if(num===25?zi.dbl:zi.trp)p.T++;}
@@ -1623,9 +1677,12 @@ function dartOther(z){
     if(t.darts.length===3)endVolley();
   }
 }
+function dblNow(p){var d=game.db;return d.t[p.idx%d.t.length];}
+function dblTot(){return game.db.t.length*game.db.r;} // volée in tutto
 function endVolley(){
   var g=game,p=P(),t=T();
   if(g.type==="rtws"){p.idx++;if(p.idx>=RTC.length)p.done=true;}
+  if(g.type==="dbl"){if(t.darts.some(function(d){return d.hit;}))p.vol++;p.idx++;if(p.idx>=dblTot())p.done=true;}
   if(g.type==="vline"){p.idx++;if(p.idx>=g.vlR*3)p.done=true;}
   if(g.type==="h100"||g.type==="rtws"){
     var tot=t.darts.reduce(function(s,d){return s+d.v;},0);
@@ -1671,7 +1728,7 @@ function nextPlayer(){
   var i=game.cur;for(var k=0;k<n;k++){i=(i+1)%n;if(!game.players[i].done)break;}
   game.cur=i;
   var np=P();np.turns.push(newTurn(np));
-  play("change");ledOff();if(n>1)say("Tocca a "+np.name);renderGame();
+  play("change");ledOff();if(n>1)say("Tocca a "+np.name);else if(game.type==="dbl")say(dblNow(np)===25?"Bull":"Doppio "+dblNow(np));renderGame();
 }
 function undo(){
   if(online&&!myTurn()){toast("Puoi annullare solo le tue freccette");return;}
@@ -1742,6 +1799,7 @@ function sideInfo(q){
   if(t==="rtws")return [q.score,q.n+"/63 frecce"];
   if(t==="rtc")return [q.done?"✓":tName(RTC[q.idx]),q.n+" frecce"];
   if(t==="vline")return [pct(q.score,q.n),q.n+"/"+game.vlR*9+" frecce"];
+  if(t==="dbl")return [q.score,q.done?"finito":dName(dblNow(q))+" · "+q.n+"/"+dblTot()*3];
   if(t==="one")return [fmt(q.n?q.score/q.n:0),q.n+"/"+game.oneN+" frecce"];
   if(t==="chk")return [q.ok+"/"+game.nums.length,q.done?"finito":"numero "+(q.qi+1)];
   return [q.score,q.out?"sotto zero":q.done?"finito":dName(B27[q.idx])];
@@ -1752,25 +1810,27 @@ function renderGame(anim){
   $("gWrap").classList.toggle("solo",!many);
   $("gTitle").textContent=ty==="x01"?g.start+" · "+({single:"chiusura libera",double:"double out",master:"master out"})[g.outRule]+(g.inRule==="double"?" · double in":"")
     :ty==="h100"?"100 frecce · "+tName(g.target):ty==="one"?"Prima freccia · "+(g.target===25?"Bull":"T"+g.target)
-    :ty==="vline"?"Linea verticale · "+g.vlR+" giri":ty==="chk"?"Chiusure · "+CHK_OUT[g.chk.out]+" · "+g.chk.r:MODE_NAMES[ty];
+    :ty==="dbl"?"Doppi · "+(g.db.set==="one"?dName(g.db.t[0]):DB_NAMES[g.db.set]):ty==="vline"?"Linea verticale · "+g.vlR+" giri":ty==="chk"?"Chiusure · "+CHK_OUT[g.chk.out]+" · "+g.chk.r:MODE_NAMES[ty];
   $("gScores").innerHTML=g.players.map(function(q,i){var a=sideInfo(q);
     return '<div class="ps'+(i===g.cur?" cur":"")+(q.done&&!g.over?" dn":"")+'"><div class="pn">'+esc(q.name)+'</div><div class="pv">'+a[0]+'</div><div class="pa">'+a[1]+'</div></div>';}).join("");
-  var lab={x01:"Turno "+p.turns.length,h100:"Punti",rtc:"Colpisci il",rtws:"Punti",b27:"Punteggio",vline:"Tira sul",one:"Media per freccia",chk:"Chiudi"}[ty];
+  var lab={x01:"Turno "+p.turns.length,h100:"Punti",rtc:"Colpisci il",rtws:"Punti",b27:"Punteggio",vline:"Tira sul",dbl:"Tira sul",one:"Media per freccia",chk:"Chiudi"}[ty];
   $("gName").textContent=many?p.name:(g.over?"Finita!":lab);
   var big=$("gBig"),bv;
   if(ty==="x01")bv=t.bust?"SBALLATO":p.score;
   else if(ty==="rtc")bv=p.done?"✓":tName(RTC[p.idx]).toUpperCase();
   else if(ty==="vline")bv=p.done?"✓":tName(VL[p.idx%3]).toUpperCase();
+  else if(ty==="dbl")bv=p.done?"✓":dName(dblNow(p)).toUpperCase();
   else if(ty==="one")bv=fmt(p.n?p.score/p.n:0);
   else if(ty==="chk")bv=t.res===1?"CHIUSO":t.res===0?"NO":t.bust?"SBALLATO":p.rem;
   else bv=p.score;
-  big.textContent=bv;big.classList.toggle("l4",String(bv).length>=4);big.classList.toggle("bust",!!t.bust||(ty==="b27"&&p.out));
-  big.style.fontSize=(t.bust||t.res===1||(ty==="rtc"&&RTC[p.idx]===25&&!p.done)||(ty==="vline"&&VL[p.idx%3]===25&&!p.done))?"min(16vw,90px)":"";
+  big.textContent=bv;big.classList.toggle("l4",String(bv).length>=(ty==="dbl"?3:4));big.classList.toggle("bust",!!t.bust||(ty==="b27"&&p.out));
+  big.style.fontSize=(t.bust||t.res===1||(ty==="rtc"&&RTC[p.idx]===25&&!p.done)||(ty==="vline"&&VL[p.idx%3]===25&&!p.done)||(ty==="dbl"&&!p.done&&dblNow(p)===25))?"min(16vw,90px)":"";
   var sl="";for(var i=0;i<3;i++){var d=t.darts[i];
     if(d){var zi=zone(d.z),sub;
       if(ty==="x01")sub=d.z==="MISS"?"fuori":(d.v===0&&!t.bust?"non vale":d.v+" pt");
       else if(ty==="rtc")sub=d.hit?"preso":(d.z==="MISS"?"fuori":"—");
       else if(ty==="vline")sub=d.sd==="C"?"linea":d.sd==="L"?"sinistra":d.sd==="R"?"destra":"fuori";
+      else if(ty==="dbl")sub=d.hit?"preso":{S:d.tg===25?"25":"singolo",O:"altro",M:"fuori"}[dblCat(d.z,d.tg)];
       else if(ty==="one"||ty==="chk")sub=d.z==="MISS"?"fuori":d.v+" pt";
       else sub=d.hit?"+"+d.v:(d.z==="MISS"?"fuori":"0");
       sl+='<div class="slot'+(anim&&i===t.darts.length-1?" hit":"")+(d.hit?" ok":"")+'"><b>'+(d.z==="MISS"?"—":zi.lab)+'</b><i>'+sub+'</i></div>';}
@@ -1782,6 +1842,7 @@ function renderGame(anim){
   else if(ty==="rtws")tt='Freccia <b>'+p.n+'</b> di 63 · numero '+Math.min(p.idx+1,21)+' di 21';
   else if(ty==="rtc")tt='Frecce: <b>'+p.n+'</b> · numero '+Math.min(p.idx+1,21)+' di 21';
   else if(ty==="vline")tt='Giro <b>'+Math.min(Math.floor(p.idx/3)+1,g.vlR)+'</b> di '+g.vlR+' · freccia '+p.n+' di '+g.vlR*9;
+  else if(ty==="dbl")tt='Freccia <b>'+p.n+'</b> di '+dblTot()*3+(g.db.r>1&&g.db.t.length>1?' · giro '+Math.min(Math.floor(p.idx/g.db.t.length)+1,g.db.r)+' di '+g.db.r:'');
   else if(ty==="one")tt='Freccia <b>'+p.n+'</b> di '+g.oneN;
   else if(ty==="chk")tt='Numero <b>'+Math.min(t.res!=null?p.qi:p.qi+1,g.nums.length)+'</b> di '+g.nums.length+' · freccia '+(t.res!=null?(p.res.length?p.res[p.res.length-1][2]:0):p.used)+' di '+g.chk.d;
   else if(ty==="b27"){if(t.minus)tt='Nessun doppio: <b>−'+t.minus+'</b>';else if(t.darts.length){var gain=t.darts.reduce(function(s,d){return s+d.v;},0);tt='Volée: <b>+'+gain+'</b>';}}
@@ -1798,6 +1859,7 @@ function renderGame(anim){
   else if(ty==="h100")h='<span class="small cot">Bersaglio</span><span class="co fin">'+tName(g.target)+'</span>';
   else if(ty==="rtc")h='<span class="small cot">Bersaglio</span><span class="co fin">'+tName(RTC[p.idx])+'</span>';
   else if(ty==="vline"&&!p.done)h='<span class="small cot">Bersaglio</span><span class="co fin">'+tName(VL[p.idx%3])+'</span><span class="small">poi '+tName(VL[(p.idx+1)%3])+'</span>';
+  else if(ty==="dbl"&&!p.done){var dn=p.idx+1<dblTot()?g.db.t[(p.idx+1)%g.db.t.length]:null;h='<span class="small cot">Bersaglio</span><span class="co fin">'+dName(dblNow(p))+'</span>'+(dn&&dn!==dblNow(p)?'<span class="small">poi '+dName(dn)+'</span>':'');}
   else if(ty==="one")h='<span class="small cot">Bersaglio</span><span class="co fin">'+(g.target===25?"Bull":"T"+g.target)+'</span><span class="small">poi riprendi la freccia</span>';
   else if(ty==="chk"&&!p.done){var lf=t.size-t.darts.length,cc=lf>0?checkout(p.rem,lf,g.chk.out):null;
     if(cc)h='<span class="small cot">Chiudi con</span>'+cc.map(function(c,i){return '<span class="co'+(i===cc.length-1?' fin':'')+'">'+c+'</span>';}).join("");
@@ -1811,6 +1873,8 @@ function renderGame(anim){
   else if(ty==="rtws")st=rtwsCmp(p);
   else if(ty==="rtc")st='<span>A segno <b>'+pct(p.hits,p.n)+'</b></span>';
   else if(ty==="vline")st='<span>Sulla linea <b>'+pct(p.score,p.n)+'</b></span><span>Sinistra <b>'+pct(p.L,p.n)+'</b></span><span>Destra <b>'+pct(p.R,p.n)+'</b></span>';
+  else if(ty==="dbl"){var da=dblAdd({},p.per),ds={S:0,O:0,M:0};for(var kk in da){ds.S+=da[kk].S;ds.O+=da[kk].O;ds.M+=da[kk].M;}
+    st='<span>Presi <b>'+p.score+'</b></span><span>Precisione <b>'+pct(p.score,p.n)+'</b></span><span>Fuori <b>'+pct(ds.M,p.n)+'</b></span>';}
   else if(ty==="one")st='<span>A segno <b>'+pct(p.hits,p.n)+'</b></span><span>'+(g.target===25?'Centro':'Tripli')+' <b>'+pct(p.T,p.n)+'</b></span>';
   else if(ty==="chk"){var okd=p.res.filter(function(r){return r[1];});st='<span>Chiusi <b>'+p.ok+'</b> su <b>'+p.res.length+'</b></span><span>Frecce per chiusura <b>'+(okd.length?fmt(okd.reduce(function(a,r){return a+r[2];},0)/okd.length):'—')+'</b></span>';}
   else st='<span>Doppi presi <b>'+p.hits+'</b> su <b>'+p.n+'</b> frecce</span>';
@@ -2144,6 +2208,10 @@ function showSummary(){
     body='<table><tr><th>Giocatore</th><th>Linea</th><th>Sinistra</th><th>Destra</th><th>Fuori</th><th>A segno</th></tr>'+g.players.map(function(q){return '<tr><td>'+esc(q.name)+'</td><td>'+pct(q.score,q.n)+'</td><td>'+pct(q.L,q.n)+'</td><td>'+pct(q.R,q.n)+'</td><td>'+pct(q.miss,q.n)+'</td><td>'+pct(q.on,q.n)+'</td></tr>';}).join("")+'</table>'+
       '<div class="sect">A segno per bersaglio'+(many?' · '+esc(w.name):'')+'</div><div class="dgrid">'+VL.map(function(n){var x=w.per[String(n)]||[0,0];return '<div><b>'+tName(n)+'</b><span>'+pct(x[0],x[1])+'</span></div>';}).join("")+'</div>';
   }
+  if(ty==="dbl"){
+    head='<div class="kl">Allena i doppi · '+(g.db.set==="one"?dName(g.db.t[0]):DB_NAMES[g.db.set])+(many?' · vince '+esc(w.name):'')+'</div><h3>'+w.score+' su '+w.n+'</h3><div class="small">'+pct(w.score,w.n)+' a segno · almeno un doppio in '+w.vol+' volée su '+dblTot()+'</div>';
+    body=g.players.map(function(q){return (many?'<div class="sect">'+esc(q.name)+' · '+q.score+' su '+q.n+'</div>':'')+dblTable(dblAdd({},q.per),g.db.t);}).join("")+DB_NOTE;
+  }
   if(ty==="one"){
     var tl=g.target===25?"Bull":"T"+g.target;
     head='<div class="kl">Prima freccia sul '+tl+(many?' · vince '+esc(w.name):'')+'</div><h3>'+fmt(w.n?w.score/w.n:0)+' a freccia</h3><div class="small">Confrontala con la media della 1ª freccia nelle statistiche del 501</div>';
@@ -2188,6 +2256,7 @@ function saveGame(){
   if(g.type==="b27")rec.players=g.players.map(function(q,i){return {name:q.name,won:i===g.winner&&g.players.length>1,score:q.score,out:q.out,reached:q.idx,hits:q.hits,darts:q.n,per:q.per};});
   var mw=g.players.length>1;
   if(g.type==="vline"){rec.rounds=g.vlR;rec.players=g.players.map(function(q,i){return {name:q.name,won:mw&&i===g.winner,darts:q.n,line:q.score,on:q.on,L:q.L,R:q.R,miss:q.miss,per:q.per,cnt:q.cnt};});}
+  if(g.type==="dbl"){rec.set=g.db.set;rec.tg=g.db.t;rec.rounds=g.db.r;rec.players=g.players.map(function(q,i){return {name:q.name,won:mw&&i===g.winner,darts:q.n,hits:q.score,vol:q.vol,nv:dblTot(),per:q.per};});}
   if(g.type==="one"){rec.target=g.target;rec.players=g.players.map(function(q,i){return {name:q.name,won:mw&&i===g.winner,darts:q.n,pts:q.score,hits:q.hits,T:q.T,cnt:q.cnt};});}
   if(g.type==="chk"){rec.out=g.chk.out;rec.range=g.chk.r;rec.dpn=g.chk.d;rec.players=g.players.map(function(q,i){return {name:q.name,won:mw&&i===g.winner,ok:q.ok,n:q.res.length,darts:q.n,res:q.res};});}
   if(online)online.saved[g.id]=1;games.push(rec);store("gb_games",games);game.savedId=rec.id;syncAfterSave();
@@ -2590,7 +2659,7 @@ function dd(g){return new Date(g.date).toLocaleDateString("it-IT",{day:"2-digit"
 function renderStats(){
   var names=players.slice();games.forEach(function(g){g.players.forEach(function(p){if(names.indexOf(p.name)<0&&!botLevel(p.name))names.push(p.name);});});
   statSel=mainPlayer(); // solo le tue statistiche: niente scelta degli altri giocatori
-  $("sModes").innerHTML=["x01","h100","rtc","rtws","b27","vline","one","chk"].map(function(m){return '<button class="chip'+(m===statMode?" on":"")+'" data-sm="'+m+'">'+MODE_NAMES[m]+'</button>';}).join("");
+  $("sModes").innerHTML=["x01","h100","rtc","rtws","dbl","b27","vline","one","chk"].map(function(m){return '<button class="chip'+(m===statMode?" on":"")+'" data-sm="'+m+'">'+MODE_NAMES[m]+'</button>';}).join("");
   $("sChips").innerHTML="";$("sChips").hidden=true;
   try{renderTimeTable(statSel);}catch(e){$("sTime").innerHTML='<div class="small">Tempo di allenamento non disponibile: '+esc(e.message)+'</div>';}
   var mine=mineOf(statSel,statMode),extra="",list="",cells=[];
@@ -2674,6 +2743,22 @@ function renderStats(){
       ["Punteggio",[["Punteggio medio",rA("sc","n",0),1],["Record",rN("best"),1]]],["Precisione",[["Doppi a segno",rP("h","d"),1]]]]);
     if(pa.length)extra+='<div class="sect">% a segno per doppio</div><div class="dgrid">'+B27.map(function(n,i){return pa[i]?'<div><b>'+dName(n)+'</b><span>'+pct(ph[i],pa[i]*3)+'</span></div>':'';}).join("")+'</div>';
     list=mine.slice(-15).reverse().map(function(gp){var g=gp[0],p=gp[1];return '<div class="g"><span>'+dd(g)+(p.out?' · sotto zero su '+dName(B27[p.reached-1]):' · completato')+'</span><span><b>'+p.score+'</b> punti · '+pct(p.hits,p.darts)+'</span></div>';}).join("");
+  }
+  if(statMode==="dbl"){
+    var P=perPick(mine);
+    $("sTitle").textContent="Allena i doppi"+perLabT(P);
+    function dbAgg(l){var a={n:l.length,d:0,h:0,v:0,nv:0,S:0,O:0,M:0,per:{}};
+      l.forEach(function(gp){var p=gp[1];a.d+=p.darts;a.h+=p.hits;a.v+=p.vol;a.nv+=p.nv;dblAdd(a.per,p.per||{});});
+      for(var k in a.per){a.S+=a.per[k].S;a.O+=a.per[k].O;a.M+=a.per[k].M;}return a;}
+    var D=dbAgg(P.sel);
+    cells=[["Sessioni",D.n],["Frecce",D.d],["Doppi a segno",pct(D.h,D.d)],["Frecce per doppio",D.h?fmt(D.d/D.h):"—"],["Volée con un doppio",pct(D.v,D.nv)],["Fuori",pct(D.M,D.d)]];
+    if(mine.length){var everD=dbAgg(mine).per;
+      extra='<div class="sect">Per doppio'+perLabT(P)+'</div><div class="tw sumt">'+dblTable(D.per,B27)+'</div>'+DB_NOTE+
+      '<div class="sect">Confronto tra periodi</div>'+perGen(mine,dbAgg,[["Sessioni",[["Sessioni",function(a){return [a.n,null];}],["Frecce",function(a){return [a.d,null];}]]],
+        ["Precisione",[["Doppi a segno",rP("h","d"),1],["Frecce per doppio",rA("d","h"),-1],["Volée con un doppio",rP("v","nv"),1]]],
+        ["Dove finiscono le altre",[["Singolo",rP("S","d")],["Altro numero",rP("O","d")],["Fuori",rP("M","d")]]],
+        ["% a segno per doppio",B27.filter(function(n){return everD[n];}).map(function(n){return [dName(n),function(a){var x=a.per[n];return x?[pct(x.H,x.n),x.H/x.n]:null;},1];})]]);}
+    list=mine.slice(-15).reverse().map(function(gp){var g=gp[0],p=gp[1];return '<div class="g"><span>'+dd(g)+' · '+(g.set==="one"?dName(g.tg[0]):DB_NAMES[g.set])+'</span><span><b>'+p.hits+'</b> su '+p.darts+' · '+pct(p.hits,p.darts)+'</span></div>';}).join("");
   }
   if(statMode==="vline"){
     var P=perPick(mine);
@@ -2793,6 +2878,9 @@ function coachReport(){
   ["double","master","single"].forEach(function(o){
     block("Chiusure · "+(OUT_NAMES[o]||o),"chk",function(L){var ok=0,n=0,d=0;L.forEach(function(gp){var q=gp[1];ok+=q.ok;n+=q.n;d+=q.darts;});
       return L.length+" sess., chiusi "+ok+"/"+n+" ("+pct(ok,n)+"), frecce per numero "+F(n?d/n:0);},function(g){return g.out===o;});});
+  block("Allena i doppi","dbl",function(L){var d=0,h=0,o={};L.forEach(function(gp){var q=gp[1];d+=q.darts;h+=q.hits;dblAdd(o,q.per||{});});
+    var M=0,S=0;for(var k in o){M+=o[k].M;S+=o[k].S;}
+    return L.length+" sess., "+d+" frecce, a segno "+pct(h,d)+", singolo "+pct(S,d)+", fuori "+pct(M,d)+" · "+B27.filter(function(n){return o[n];}).map(function(n){return dName(n)+" "+o[n].H+"/"+o[n].n;}).join(", ");});
   block("Bob's 27","b27",function(L){var s=0,b=-1e9,r=0;L.forEach(function(gp){var q=gp[1];s+=q.score;b=Math.max(b,q.score);r+=q.reached;});
     return L.length+" partite, media "+F(s/L.length,0)+" (max "+b+"), doppi raggiunti in media "+F(r/L.length);});
   block("Giro del mondo a punti","rtws",function(L){var s=0,b=0;L.forEach(function(gp){s+=gp[1].pts;b=Math.max(b,gp[1].pts);});return L.length+" partite, media "+F(s/L.length)+" (max "+b+")";});
